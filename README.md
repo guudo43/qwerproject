@@ -15,7 +15,7 @@ npm run dev
 
 ## Windows 테스트 플레이
 
-`RALLY-RUSH-Windows-Playtest.zip`의 압축을 푼 뒤 `RALLY RUSH.html`을 Microsoft Edge 또는 Google Chrome에서 엽니다. 게임 코드, 그림, 폰트가 HTML에 내장되어 있어 설치와 인터넷 연결 없이 실행됩니다.
+[RALLY-RUSH-Windows-Playtest.zip](downloads/RALLY-RUSH-Windows-Playtest.zip)을 내려받아 압축을 푼 뒤 `RALLY RUSH.html`을 Microsoft Edge 또는 Google Chrome에서 엽니다. 게임 코드, 그림, 폰트가 HTML에 내장되어 있어 설치와 인터넷 연결 없이 실행됩니다.
 
 소스에서 테스트용 HTML을 다시 만들려면 `npm run build:playtest`를 실행합니다. 결과는 `playtest/windows/`에 있습니다. 개발 검증 명령은 `npm run test:playtest`입니다. Playwright Chromium이 필요하며, Windows에 설치된 Edge로 검사할 때는 PowerShell에서 `$env:RALLY_PLAYTEST_CHANNEL = 'msedge'`를 설정한 뒤 같은 검증 명령을 실행합니다.
 
