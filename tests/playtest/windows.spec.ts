@@ -37,6 +37,7 @@ test('the packaged HTML plays offline from a file URL', async ({ page }) => {
 
   await page.goto(file)
   await expect(page.getByRole('heading', { name: 'RALLY RUSH' })).toBeVisible()
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark')
   expect(await page.locator('.hero-art').evaluate(el => getComputedStyle(el).backgroundImage)).toContain('data:image/webp;base64,')
   const font = await page.evaluate(async () => (await document.fonts.load('italic 900 32px "Barlow Condensed"')).map(face => face.status))
   expect(font).toEqual(['loaded'])
@@ -73,6 +74,12 @@ test('the packaged HTML plays offline from a file URL', async ({ page }) => {
   await action(page, 'menu').click()
 
   await action(page, 'local').click()
+  const firstRoster = page.getByRole('region', { name: 'Player 1', exact: true })
+  const secondRoster = page.getByRole('region', { name: 'Player 2', exact: true })
+  await firstRoster.getByRole('button', { name: 'PIP' }).click()
+  await secondRoster.getByRole('button', { name: 'BUMO' }).click()
+  await expect(firstRoster.getByRole('button', { name: 'PIP' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(secondRoster.getByRole('button', { name: 'BUMO' })).toHaveAttribute('aria-pressed', 'true')
   await action(page, 'arenas').click()
   await action(page, 'arena:1').click()
   await page.getByRole('textbox', { name: 'Player 1', exact: true }).fill('Mina')

@@ -13,7 +13,7 @@ import { UI, type UIState } from '../ui/UI'
 export class Game {
   readonly state: UIState = {
     screen: 'menu', mode: 'ai', settings: loadSettings(), characters: [0, 1], arena: 0, level: 'normal',
-    drill: 'free', training: null, match: null, matchNames: ['', ''], slot: 0, returnScreen: 'menu',
+    drill: 'free', training: null, match: null, matchNames: ['', ''], returnScreen: 'menu',
   }
   private readonly ui: UI
   private readonly renderer: Renderer
@@ -143,7 +143,6 @@ export class Game {
       case 'back': this.back(); break
       case 'ai': case 'local': case 'practice':
         s.mode = task as Mode
-        s.slot = 0
         this.resultEdit = undefined
         this.navigate(task === 'ai' ? 'mode' : task === 'practice' ? 'practice' : 'characters')
         break
@@ -153,7 +152,6 @@ export class Game {
       case 'result-characters': case 'result-arenas': {
         const screen = task === 'result-characters' ? 'characters' : 'arenas'
         this.resultEdit = { screen, roster: [...s.characters], arena: s.arena }
-        s.slot = 0
         this.navigate(screen)
         break
       }
@@ -165,8 +163,12 @@ export class Game {
         if (drills.includes(arg as Drill)) s.drill = arg as Drill
         this.redrawAndFocus(value)
         break
-      case 'slot': s.slot = arg === '1' ? 1 : 0; this.redrawAndFocus(value); break
-      case 'athlete': s.characters[s.slot] = clamp(Number(arg), 0, 3); this.redrawAndFocus(value); break
+      case 'athlete':
+        if (arg === '0' || (arg === '1' && s.mode !== 'practice')) {
+          s.characters[arg === '1' ? 1 : 0] = clamp(Number(sub), 0, 3)
+          this.redrawAndFocus(value)
+        }
+        break
       case 'arena': s.arena = clamp(Number(arg), 0, 2); this.redrawAndFocus(value); break
       case 'start': case 'rematch': this.begin(); break
       case 'pause': this.pause(); break
@@ -285,7 +287,11 @@ export class Game {
         this.renderer.effects.rallyText = 1
       }
       this.previousTouches = match.touches
-      if (match.phase === 'finished') this.navigate('result')
+      if (match.phase === 'finished') {
+        this.state.settings.playerNames = ['', '']
+        saveSettings(this.state.settings)
+        this.navigate('result')
+      }
     }
   }
   private draw(alpha: number, dt: number, fps: number, ms: number) {

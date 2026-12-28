@@ -10,7 +10,7 @@ import { icon } from './Icons'
 
 export interface UIState {
   screen: Screen; mode: Mode; settings: Settings; characters: [number, number]; arena: number; level: Difficulty
-  drill: Drill; training: Practice | null; match: Match | null; matchNames: PlayerNames; slot: 0 | 1; returnScreen: Screen
+  drill: Drill; training: Practice | null; match: Match | null; matchNames: PlayerNames; returnScreen: Screen
 }
 export const escapeHTML = (s: string) => s.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 const word = (en: string, ko: string) => [en, ko] as const
@@ -96,13 +96,22 @@ export class UI {
       <div class="difficulty-grid">${difficulty.map((level, i) => `<button class="choice difficulty ${s.level === level ? 'selected' : ''}" data-do="level:${level}" aria-pressed="${s.level === level}"><span class="difficulty-bars">${[1,2,3,4].map(n => `<i class="${n <= i+1 ? 'lit' : ''}" style="--i:${n}"></i>`).join('')}</span><strong>${this.from(levels[level])}</strong></button>`).join('')}</div>
       ${primary('characters', this.l('CHOOSE ATHLETES', '선수 선택'))}</section>`
   }
+  private roster(side: 0 | 1) {
+    const { characters, mode } = this.state
+    const label = mode === 'ai' && side === 1 ? this.l('CPU', '컴퓨터') : this.playerLabel(side)
+    const selected = characters[side]
+    return `<section class="roster" aria-labelledby="roster-${side}">
+      <header class="roster-head"><h2 id="roster-${side}">${label}</h2><span>${athletes[selected].name}</span></header>
+      <div class="athlete-grid">${athletes.map((athlete, i) => `<button type="button" class="choice athlete ${selected === i ? 'selected' : ''}" style="--accent:${athlete.color}" data-do="athlete:${side}:${i}" aria-pressed="${selected === i}">
+        <div class="athlete-portrait"><img src="${this.portraits[i]}" alt="" /></div>
+        <strong>${athlete.name}</strong>${mode === 'practice' ? `<small>${this.l(athlete.en, athlete.ko)}</small>` : ''}
+      </button>`).join('')}</div>
+    </section>`
+  }
   private characters() {
-    const { slot, characters, mode } = this.state
+    const solo = this.state.mode === 'practice'
     return `<section class="screen-content wide">${this.title(this.l('CHOOSE ATHLETES', '선수 선택'))}
-      <div class="slot-tabs"><button class="tab ${slot === 0 ? 'selected' : ''}" data-do="slot:0" aria-pressed="${slot === 0}">${this.l('PLAYER 1', '플레이어 1')} <b>${athletes[characters[0]].name}</b></button>
-      ${mode !== 'practice' ? `<button class="tab ${slot === 1 ? 'selected' : ''}" data-do="slot:1" aria-pressed="${slot === 1}">${mode === 'ai' ? 'CPU' : this.l('PLAYER 2', '플레이어 2')} <b>${athletes[characters[1]].name}</b></button>` : ''}</div>
-      <div class="athlete-grid">${athletes.map((athlete, i) => `<button class="choice athlete ${characters[slot] === i ? 'selected' : ''}" style="--accent:${athlete.color}" data-do="athlete:${i}" aria-pressed="${characters[slot] === i}">
-       <div class="athlete-portrait"><img src="${this.portraits[i]}" alt="" /></div><strong>${athlete.name}</strong><small>${this.l(athlete.en, athlete.ko)}</small></button>`).join('')}</div>
+      <div class="roster-layout${solo ? '' : ' roster-layout--pair'}">${this.roster(0)}${solo ? '' : this.roster(1)}</div>
       <div class="screen-actions">${primary('arenas', this.l('CHOOSE COURT', '코트 선택'))}</div></section>`
   }
   private arenas() {

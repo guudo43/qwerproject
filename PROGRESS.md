@@ -30,3 +30,7 @@ Switched the interface to system sans-serif with an explicit Korean font stack. 
 ## Player labels and clean interface
 
 Added optional names below court selection, saved on the current browser, with localized fallback labels. Match labels are captured at the start of each match so editing the next match does not alter the previous result. Updated the menus and HUD to light neutral surfaces with a blue accent, and replaced the drawn net with a neutral mesh and white tape at the existing bounds. Reviewed the main, setup, match, pause and result screenshots. Production build and all 19 unit tests passed. Playwright passed 22 tests with two Chromium-only CDP skips. Rebuilt and tested the extracted Windows playtest ZIP offline.
+
+## Dark mode, shared player selection, and nickname reset
+
+Applied a neutral dark palette with the existing blue focus and action color. Both player rosters now appear side by side with separate selections and selected-character labels. Finishing a match clears saved input names while its result still uses the names captured at kickoff. Verified the layout at 320 × 700, 844 × 390, and 1366 × 768, plus nickname reset for rematch and after reloading. Build and all 19 unit tests passed. Playwright passed 25 tests with two expected CDP skips, and the rebuilt Windows ZIP passed its offline playtest.

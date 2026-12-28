@@ -9,8 +9,8 @@ async function start(page: Page, mode: 'ai' | 'local' | 'practice') {
   await action(page, mode).click()
   if (mode === 'ai') { await action(page, 'level:hard').click(); await action(page, 'characters').click() }
   if (mode === 'practice') { await action(page, 'drill:smash').click(); await action(page, 'characters').click() }
-  await action(page, 'athlete:2').click()
-  if (mode !== 'practice') { await action(page, 'slot:1').click(); await action(page, 'athlete:3').click() }
+  await action(page, 'athlete:0:2').click()
+  if (mode !== 'practice') await action(page, 'athlete:1:3').click()
   await action(page, 'arenas').click()
   await action(page, 'arena:1').click()
   await action(page, 'start').click()

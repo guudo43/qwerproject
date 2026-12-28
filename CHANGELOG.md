@@ -9,3 +9,5 @@
 - Simplified interface typography and adjusted Korean titles and dialog widths to keep labels readable at narrow viewport sizes.
 - Added optional player names on the court selection screen and used them in the scoreboard and win message.
 - Switched the interface to light surfaces and a single blue accent, and simplified the net artwork.
+- Applied a restrained dark palette and put both players’ rosters on the same selection screen.
+- Clear entered names when a match ends while preserving that match’s winner label in the results.
