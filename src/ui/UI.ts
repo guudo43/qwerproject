@@ -17,6 +17,12 @@ const word = (en: string, ko: string) => [en, ko] as const
 const modes = { ai: word('AI MATCH', 'AI 대전'), local: word('LOCAL VERSUS', '2인 대전'), practice: word('PRACTICE', '연습 모드') }
 const actionNames = { left: word('Left', '왼쪽'), right: word('Right', '오른쪽'), jump: word('Jump', '점프'), attack: word('Attack', '공격'), low: word('Aim low', '낮게 조준') }
 const levels = { easy: word('Easy', '쉬움'), normal: word('Normal', '보통'), hard: word('Hard', '어려움'), master: word('Master', '마스터') }
+const levelHints = {
+  easy: word('Slower, receive-focused play', '느린 반응과 리시브 위주'),
+  normal: word('Defense and basic smashes', '수비와 기본 스매시'),
+  hard: word('Fast defense and diving saves', '빠른 수비와 다이빙'),
+  master: word('Extreme challenge with predictive play', '정밀 예측과 극한 난이도'),
+}
 const drillNames: Record<Drill, readonly [string, string]> = {
   free: word('Free play', '자유 연습'), receive: word('Receiving', '기본 리시브'), jump: word('Jump timing', '점프 타이밍'),
   smash: word('Smash', '스매시'), dive: word('Dive save', '다이빙'), feint: word('Feint', '페인트 공격'),
@@ -93,7 +99,7 @@ export class UI {
     const s = this.state
     return `<section class="screen-content compact">${this.title(this.from(modes[s.mode]))}
       <h2 class="section-label">${this.l('CHOOSE DIFFICULTY', '난이도 선택')}</h2>
-      <div class="difficulty-grid">${difficulty.map((level, i) => `<button class="choice difficulty ${s.level === level ? 'selected' : ''}" data-do="level:${level}" aria-pressed="${s.level === level}"><span class="difficulty-bars">${[1,2,3,4].map(n => `<i class="${n <= i+1 ? 'lit' : ''}" style="--i:${n}"></i>`).join('')}</span><strong>${this.from(levels[level])}</strong></button>`).join('')}</div>
+      <div class="difficulty-grid">${difficulty.map((level, i) => `<button class="choice difficulty ${s.level === level ? 'selected' : ''}" data-do="level:${level}" aria-pressed="${s.level === level}"><span class="difficulty-bars">${[1,2,3,4].map(n => `<i class="${n <= i+1 ? 'lit' : ''}" style="--i:${n}"></i>`).join('')}</span><strong>${this.from(levels[level])}</strong><small>${this.from(levelHints[level])}</small></button>`).join('')}</div>
       ${primary('characters', this.l('CHOOSE ATHLETES', '선수 선택'))}</section>`
   }
   private roster(side: 0 | 1) {

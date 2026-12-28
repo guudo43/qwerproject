@@ -50,7 +50,7 @@ test('the packaged HTML plays offline from a file URL', async ({ page }) => {
   await action(page, 'back').click()
 
   await action(page, 'ai').click()
-  await action(page, 'level:hard').click()
+  await action(page, 'level:master').click()
   await action(page, 'characters').click()
   await action(page, 'arenas').click()
   await action(page, 'start').click()

@@ -38,3 +38,7 @@ Applied a neutral dark palette with the existing blue focus and action color. Bo
 ## Scoring feedback polish
 
 Replaced the bordered point label with two lines of clear text. The scoring side flashes briefly in blue, its number grows once, and a short ring spreads from the ball's landing spot. The callout fades out in 0.78 seconds. A floor hit and its point event now produce one impact effect in a match. Reduced motion keeps the text visible and disables the new scoring motion. Verified the Korean point screenshot, 19 unit tests, 28 browser tests with two expected CDP-only skips, and offline execution from the rebuilt Windows ZIP.
+
+## AI difficulty ladder
+
+Rebalanced receive error, reactions, and attack frequency from Easy through Master. Master now searches bounded movement, jump, dive, and swing inputs in a scratch World and ranks shots by projected coverage. The live match only receives ordinary player commands. In seeded first-to-seven comparisons, Master went 30–0 against the previous Master (210–5 in points) and 30–0 against Hard (210–0). Full comparison results are in `docs/QA.md`. Verified the production build, 20 unit tests, 28 browser tests with two expected CDP skips, and offline execution from the rebuilt Windows ZIP.

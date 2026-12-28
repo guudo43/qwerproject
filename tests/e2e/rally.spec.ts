@@ -7,7 +7,7 @@ function action(page: Page, name: string) { return page.locator(`[data-do="${nam
 
 async function start(page: Page, mode: 'ai' | 'local' | 'practice') {
   await action(page, mode).click()
-  if (mode === 'ai') { await action(page, 'level:hard').click(); await action(page, 'characters').click() }
+  if (mode === 'ai') { await action(page, 'level:master').click(); await action(page, 'characters').click() }
   if (mode === 'practice') { await action(page, 'drill:smash').click(); await action(page, 'characters').click() }
   await action(page, 'athlete:0:2').click()
   if (mode !== 'practice') await action(page, 'athlete:1:3').click()
@@ -52,7 +52,7 @@ test('settings validate duplicate keys, persist and restore', async ({ page }) =
   await expect(action(page, 'bind:0:jump')).toHaveText('W')
 })
 
-test('AI mode, selection, live court, repeat pause and background recovery', async ({ page }, testInfo) => {
+test('Master returns an opening serve and the match survives pause and backgrounding', async ({ page }, testInfo) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await start(page, 'ai')
@@ -65,6 +65,16 @@ test('AI mode, selection, live court, repeat pause and background recovery', asy
   if (testInfo.project.name === 'chromium') await page.keyboard.press('KeyF')
   else await page.getByRole('button', { name: 'Attack', exact: true }).tap()
   await expect(page.locator('.score-mid')).toHaveText('NEON ARENA')
+  const masterReturned = await page.evaluate(() => {
+    const game = (window as unknown as TestWindow).__rally
+    const match = game.state.match!
+    for (let i = 0; i < 240 && match.phase === 'rally'; i++) {
+      if (match.world.ball.last === 1 && match.touches > 1) return true
+      game.tick()
+    }
+    return false
+  })
+  expect(masterReturned).toBe(true)
   for (let n = 0; n < 3; n++) {
     await page.getByRole('button', { name: 'Pause', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'PAUSED', exact: true })).toBeVisible()

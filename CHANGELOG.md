@@ -12,3 +12,4 @@
 - Applied a restrained dark palette and put both players’ rosters on the same selection screen.
 - Clear entered names when a match ends while preserving that match’s winner label in the results.
 - Added a short score pulse and court ripple, and restyled the point callout as two lines of borderless text.
+- Rebalanced the AI ladder and added deterministic input search for Master, including precise intercepts and shot placement.

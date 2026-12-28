@@ -47,13 +47,24 @@ describe('match and predicted opponent', () => {
     expect(w.floor).toBe(0)
     expect(w.ball.x).toBeCloseTo(estimate.landing!.x, 4)
   })
+  it('keeps the live court unchanged while Master searches hypothetical inputs', () => {
+    const match = new Match(7)
+    match.phase = 'rally'
+    match.world.launch(854, 325, 150, 175)
+    const before = structuredClone(match.world)
+    const master = new AIController('master')
+    const command = master.command(match)
+    expect(match.world).toEqual(before)
+    expect([-1, 0, 1]).toContain(command.move)
+    expect(master.landing?.x).toBeGreaterThan(FIELD.center)
+  })
   const opponents: Array<[Difficulty, Difficulty, number, number]> = [
-    ['master', 'easy', 100, 71], ['normal', 'easy', 20, 12],
-    ['hard', 'normal', 20, 11], ['master', 'hard', 20, 12],
+    ['master', 'easy', 100, 97], ['normal', 'easy', 20, 14],
+    ['hard', 'normal', 20, 14], ['master', 'hard', 20, 19],
   ]
   for (const [stronger, weaker, runs, minimumWins] of opponents) {
     it(`runs ${runs} full ${stronger}/${weaker} matches with finite movement and difficulty separation`, { timeout: 40000 }, () => {
-      let wins = 0, successfulAttacks = 0, perfectAttacks = 0
+      let wins = 0, successfulAttacks = 0, perfectAttacks = 0, conceded = 0
       for (let seed = 1; seed <= runs; seed++) {
         const m = new Match(5)
         const favored = seed % 2 === 0 ? 0 : 1
@@ -66,12 +77,14 @@ describe('match and predicted opponent', () => {
         }
         expect(m.phase).toBe('finished')
         wins += Number(m.winner === favored)
+        conceded += m.score[1 - favored]
         successfulAttacks += m.smashes[favored]
         perfectAttacks += m.perfect[favored]
       }
       expect(wins).toBeGreaterThan(minimumWins - 1)
       expect(successfulAttacks).toBeGreaterThan(runs)
       if (stronger === 'master') expect(perfectAttacks).toBeGreaterThan(10)
+      if (stronger === 'master' && weaker === 'hard') expect(conceded).toBeLessThan(8)
     })
   }
 })
