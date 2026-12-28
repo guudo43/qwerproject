@@ -42,8 +42,8 @@ export function advanceBall(b: Ball, dt: number, onNet?: () => void) {
   const contact = circleRect(b.x, b.y, b.radius, net)
   if (contact) {
     const { nx, ny, depth } = contact
-    b.x += nx * (depth + .02)
-    b.y += ny * (depth + .02)
+    b.x += nx * (depth + physics.separationSlop)
+    b.y += ny * (depth + physics.separationSlop)
     const speed = b.vx * nx + b.vy * ny
     if (speed < 0) {
       b.vx -= (1 + physics.netBounce) * speed * nx

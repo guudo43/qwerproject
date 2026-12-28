@@ -71,14 +71,18 @@ export class AIController {
     const stop = p.vx * Math.abs(p.vx) / (2 * (p.grounded ? physics.groundBrake : physics.airAccel))
     const move: Move = Math.abs(gap - stop) > 12 ? gap - stop > 0 ? 1 : -1 : 0
     const forward = (b.x - p.x) * direction
-    const up = p.y - physics.playerHeight * .67 - b.y
+    const up = p.y - physics.playerHeight * physics.attackHeight - b.y
     const wantsFeint = this.level === 'master' && this.aim > 0 && Math.abs(b.x - FIELD.center) < 280
     const jump = p.grounded && this.chance < profile.aggression && this.intercept !== undefined && Math.abs(gap) < 37 &&
       b.y > 246 && b.y < 406 && b.vy > -15 && Math.abs(b.x + b.vx * .24 - (p.x + direction * 38)) < 77
-    if (!p.grounded && p.swing < 0 && forward + b.vx * direction * .055 > -23 && forward + b.vx * direction * .055 < 76 &&
-        up - (b.vy - p.vy) * .055 > -22 && up - (b.vy - p.vy) * .055 < 72) {
+    const lead = this.level === 'master' ? physics.windup + physics.active * .5 : .055
+    const forwardAtSwing = forward + (b.vx - p.vx) * direction * lead
+    const upAtSwing = up + (p.vy - b.vy) * lead
+    const highApproach = this.level === 'master' && up > physics.attackAbove && p.vy < b.vy
+    if (!p.grounded && p.swing < 0 && forwardAtSwing > -23 && forwardAtSwing < (highApproach ? 84 : 76) &&
+        upAtSwing > -22 && upAtSwing < (highApproach ? 96 : 72)) {
       this.state = wantsFeint ? 'feint' : 'smash'
-      return { move, jump: false, attack: true, low: wantsFeint, aim: this.aim }
+      return { move: wantsFeint ? move : (direction * this.aim) as Move, jump: false, attack: true, low: wantsFeint }
     }
     if (profile.dive && p.grounded && b.vy > 240 && b.y > 442 && (b.x - FIELD.center) * direction < -30) {
       const dashGap = b.x + b.vx * .115 - p.x
@@ -88,6 +92,6 @@ export class AIController {
       }
     }
     if (Math.abs(gap) <= 22 && !jump && this.state === 'predict') this.state = 'receive'
-    return { move, jump, attack: false, low: wantsFeint, aim: this.aim }
+    return { move: p.swing >= 0 && !wantsFeint ? (direction * this.aim) as Move : move, jump, attack: false, low: wantsFeint }
   }
 }
