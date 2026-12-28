@@ -64,3 +64,9 @@ Final verification passed the production build, 22 unit tests, 37 browser tests 
 Adjusted Moki, Pip, and Bumo's shoulders, grips, and arm layering to keep the held ball beside the torso. Bolt keeps the original serving pose. Reviewed all four athletes holding, tossing, hitting, and following through from both sides. The serve regression now checks each visual grip, the visual contact point, and the original deterministic launch and flight.
 
 The production build, all 22 unit tests, and 37 browser tests passed. The two CDP-only skips were expected in desktop Chromium and WebKit. The refreshed Windows ZIP passed its offline Chromium playtest.
+
+## Master balance adjustment
+
+Master now uses its precise tactical search on 85% of incoming shots and its standard trajectory-based controller on the remaining 15%. The seeded choice stays fixed for that shot. In 24 paired first-to-seven games against Hard, the previous Master won 168–0 on aggregate and the adjusted Master won 168–17, with Hard scoring in 11 of 24 matches.
+
+Verified the production build, all 22 unit tests, 37 browser tests with two expected CDP-only skips, and the extracted Windows ZIP in offline Chromium.

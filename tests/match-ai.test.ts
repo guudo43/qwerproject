@@ -84,7 +84,10 @@ describe('match and predicted opponent', () => {
       expect(wins).toBeGreaterThan(minimumWins - 1)
       expect(successfulAttacks).toBeGreaterThan(runs)
       if (stronger === 'master') expect(perfectAttacks).toBeGreaterThan(10)
-      if (stronger === 'master' && weaker === 'hard') expect(conceded).toBeLessThan(8)
+      if (stronger === 'master' && weaker === 'hard') {
+        expect(conceded).toBeGreaterThan(0)
+        expect(conceded).toBeLessThan(runs * 2)
+      }
     })
   }
 })

@@ -4,6 +4,7 @@ import { type Match } from './Match'
 import { MasterTactics } from './MasterTactics'
 export const difficulty = ['easy', 'normal', 'hard', 'master'] as const
 export type Difficulty = typeof difficulty[number]
+const masterTacticalRate = .85
 export const aiProfiles = {
   easy: { reaction: .42, error: 112, aggression: .06, deadZone: 25, dive: false },
   normal: { reaction: .22, error: 51, aggression: .36, deadZone: 17, dive: false },
@@ -72,7 +73,9 @@ export class AIController {
       this.aim = (rival.x - FIELD.center) * direction > 365 ? 1 : -1
       this.state = canAttack && this.intercept ? 'jump' : defend ? 'predict' : forecast.cross ? 'track' : 'defend'
     }
-    const planned = this.tactics?.command(match.world, match.touches, this.points)
+    // Keep the same read for the full flight after each opponent touch.
+    const planned = this.tactics && (b.last === this.side || this.chance < masterTacticalRate)
+      ? this.tactics.command(match.world, match.touches, this.points) : undefined
     if (planned) {
       if (planned.jump) this.state = 'jump'
       else if (planned.attack) this.state = p.grounded ? 'dive' : planned.low ? 'feint' : 'smash'
