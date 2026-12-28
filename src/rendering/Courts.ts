@@ -171,36 +171,40 @@ export function paintCourtDetails(c: CanvasRenderingContext2D, index: number, t:
   }
 }
 
-const netSprites = new Map<number, HTMLCanvasElement>()
-const netSprite = { left: FIELD.center - 24, top: FIELD.netTop - 7, width: 53, height: FIELD.floor - FIELD.netTop + 20 }
-export function paintNet(c: CanvasRenderingContext2D, t: number, venue: number) {
-  if (t > 0) {
-    drawNet(c, t, venue)
+let netSprite: HTMLCanvasElement | undefined
+const netBounds = { left: FIELD.center - 20, top: FIELD.netTop, width: 40, height: FIELD.floor - FIELD.netTop + 10 }
+export function paintNet(c: CanvasRenderingContext2D, recoil: number) {
+  if (recoil > 0) {
+    drawNet(c, recoil)
     return
   }
-  let sprite = netSprites.get(venue)
-  if (!sprite) {
-    const layer = surface(netSprite.width * 2, netSprite.height * 2)
+  if (!netSprite) {
+    const layer = surface(netBounds.width * 2, netBounds.height * 2)
     layer.ctx.scale(2, 2)
-    layer.ctx.translate(-netSprite.left, -netSprite.top)
-    drawNet(layer.ctx, 0, venue)
-    sprite = layer.canvas
-    netSprites.set(venue, sprite)
+    layer.ctx.translate(-netBounds.left, -netBounds.top)
+    drawNet(layer.ctx, 0)
+    netSprite = layer.canvas
   }
-  c.drawImage(sprite, netSprite.left, netSprite.top, netSprite.width, netSprite.height)
+  c.drawImage(netSprite, netBounds.left, netBounds.top, netBounds.width, netBounds.height)
 }
-function drawNet(c: CanvasRenderingContext2D, t: number, venue: number) {
-  const { center: x, netTop: y, floor } = FIELD
-  const sway = Math.sin(t * 55) * t * 8
-  const left = x - 7 + sway, right = x + 7 + sway
-  ellipse(c, x, floor + 4, 22, 5, '#24253870')
-  shape(c, `M${left} ${y} h14 l7 11 v${floor-y-11} h-21 Z`, '#1d304ef0')
-  c.save()
-  c.globalAlpha = .9
-  for (let row = y + 11; row < floor - 7; row += 10) line(c, `M${left} ${row} l21 5`, '#c9e7db', 1.25)
-  line(c, `M${left+5} ${y+6} V${floor} M${right} ${y+6} V${floor}`, '#a5c4c5', 1.2)
-  c.restore()
-  shape(c, `M${left-3} ${y+1} q0 -4 4 -4 h12 q5 0 5 5 v5 h-21 Z`, ['#fff2c5','#dfbfff','#e8ffd1'][venue], '#253752', 2)
-  shape(c, `M${x-12} ${floor-15} q0 -6 6 -6 h15 q5 0 5 6 v16 h-26 Z`, '#293a55', '#1b243b', 2)
-  line(c, `M${x-8} ${floor-15} v11`, '#92a8b6', 2)
+function drawNet(c: CanvasRenderingContext2D, recoil: number) {
+  const { center, netTop, netWidth, floor } = FIELD
+  const height = floor - netTop
+  const left = center - netWidth / 2 + Math.sin(recoil * 55) * recoil * 8
+
+  ellipse(c, center, floor + 2, 16, 3, '#10182755')
+  c.fillStyle = '#344256'
+  c.fillRect(left, netTop, netWidth, height)
+  c.beginPath()
+  for (let y = netTop + 13; y < floor - 4; y += 10) {
+    c.moveTo(left + 2, y)
+    c.lineTo(left + netWidth - 2, y)
+  }
+  c.moveTo(left + netWidth / 2, netTop + 7)
+  c.lineTo(left + netWidth / 2, floor - 5)
+  c.strokeStyle = '#c1cad8a8'
+  c.lineWidth = 1
+  c.stroke()
+  c.fillStyle = '#f8fafc'
+  c.fillRect(left, netTop, netWidth, 5)
 }

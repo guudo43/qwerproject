@@ -1,5 +1,5 @@
 import { type Screen, type Mode } from '../core/GameState'
-import { actions, type Settings, keyName, type Action } from '../core/Settings'
+import { actions, type Settings, keyName, PLAYER_NAME_LIMIT, type Action, type PlayerNames } from '../core/Settings'
 import { difficulty, type Difficulty } from '../gameplay/AIController'
 import { wins } from '../gameplay/Rules'
 import { type Match } from '../gameplay/Match'
@@ -10,7 +10,7 @@ import { icon } from './Icons'
 
 export interface UIState {
   screen: Screen; mode: Mode; settings: Settings; characters: [number, number]; arena: number; level: Difficulty
-  drill: Drill; training: Practice | null; match: Match | null; slot: 0 | 1; returnScreen: Screen
+  drill: Drill; training: Practice | null; match: Match | null; matchNames: PlayerNames; slot: 0 | 1; returnScreen: Screen
 }
 export const escapeHTML = (s: string) => s.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 const word = (en: string, ko: string) => [en, ko] as const
@@ -54,6 +54,25 @@ export class UI {
   }
   l(en: string, ko: string) { return this.state.settings.language === 'ko' ? ko : en }
   private from(pair: readonly [string, string]) { return this.l(...pair) }
+  private playerLabel(side: 0 | 1) {
+    return this.l(`Player ${side + 1}`, `플레이어 ${side + 1}`)
+  }
+  private matchPlayerName(side: 0 | 1) {
+    return side === 1 && this.state.mode === 'ai'
+      ? this.l('CPU', '컴퓨터')
+      : this.state.matchNames[side].trim() || this.playerLabel(side)
+  }
+  private playerNames() {
+    const nameField = (side: 0 | 1) => `<label class="name-entry">
+      <span>${this.playerLabel(side)}</span>
+      <input type="text" data-player-name="${side}" dir="auto" maxlength="${PLAYER_NAME_LIMIT}" autocomplete="off"
+        placeholder="${this.l('Enter a name', '이름 입력')}" value="${escapeHTML(this.state.settings.playerNames[side])}" />
+    </label>`
+    return `<fieldset class="player-names">
+      <legend>${this.l('Player names (optional)', '플레이어 이름 (선택)')}</legend>
+      <div class="name-fields">${nameField(0)}${this.state.mode === 'local' ? nameField(1) : ''}</div>
+    </fieldset>`
+  }
   private title(title: string) {
     return `<button class="back-link" data-do="back">${icon('back', 18)}${this.l('BACK', '뒤로')}</button><h1 class="view-title">${title}</h1>`
   }
@@ -90,7 +109,7 @@ export class UI {
     this.thumbs ??= courts.map((_, index) => courtThumbnail(index))
     return `<section class="screen-content wide">${this.title(this.l('CHOOSE COURT', '코트 선택'))}<div class="arena-grid">
       ${courts.map((court, i) => `<button class="choice arena ${this.state.arena === i ? 'selected' : ''}" style="--accent:${court.color}" data-do="arena:${i}" aria-pressed="${this.state.arena === i}"><img src="${this.thumbs![i]}" alt="" /><strong>${court.name}</strong><small>${this.l(court.en, court.ko)}</small></button>`).join('')}
-      </div><div class="screen-actions">${primary('start', this.state.mode === 'practice' ? this.l('START PRACTICE', '연습 시작') : this.l('START MATCH', '경기 시작'), 'play')}</div></section>`
+      </div>${this.playerNames()}<div class="screen-actions">${primary('start', this.state.mode === 'practice' ? this.l('START PRACTICE', '연습 시작') : this.l('START MATCH', '경기 시작'), 'play')}</div></section>`
   }
   private practice() {
     return `<section class="screen-content compact">${this.title(this.l('PRACTICE', '연습 모드'))}<div class="drill-grid">
@@ -130,15 +149,14 @@ export class UI {
     const m = this.state.match
     if (!m || m.winner === null) return ''
     const winner = m.winner
-    const result = this.state.mode === 'local' ? `${athletes[this.state.characters[winner]].name} ${this.l('WINS', '승리')}` :
-      winner === 0 ? this.l('VICTORY', '승리') : this.l('DEFEAT', '패배')
+    const name = escapeHTML(this.matchPlayerName(winner))
     const time = `${Math.floor(m.elapsed / 60)}:${String(Math.floor(m.elapsed % 60)).padStart(2, '0')}`
     const values = [
       [this.l('Match time', '경기 시간'), time], [this.l('Longest rally', '최장 랠리'), m.longest],
       [this.l('Smashes', '스매시'), `${m.smashes[0]} / ${m.smashes[1]}`], [this.l('Perfect smashes', '퍼펙트 스매시'), `${m.perfect[0]} / ${m.perfect[1]}`],
       [this.l('Dive saves', '다이빙 리시브'), `${m.saves[0]} / ${m.saves[1]}`],
     ]
-    return `<section class="result-card"><div class="result-left"><span class="section-label">${courts[this.state.arena].name}</span><h1>${result}</h1>
+    return `<section class="result-card"><div class="result-left"><span class="section-label">${courts[this.state.arena].name}</span><h1><bdi>${name}</bdi> ${this.l('wins', '승리')}</h1>
       <div class="final-score"><b>${m.score[0]}</b><i>:</i><b>${m.score[1]}</b></div>${m.bestOfThree ? `<p class="set-result">${this.l('SETS', '세트')} ${m.sets.join(' : ')}</p>` : ''}
       <dl>${values.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></div>
       <div class="result-actions">${primary('rematch', this.l('REMATCH', '재경기'), 'rotate')}
@@ -231,7 +249,8 @@ export class UI {
     if (this.lastHud !== hudKey) {
       const player = (side: 0 | 1) => {
         const a = this.state.characters[side]
-        return `<div class="score-side side-${side}" style="--accent:${athletes[a].color}"><img src="${this.portraits[a]}" alt="" /><span>${athletes[a].name}</span><strong class="${m?.phase === 'point' && m.pointBy === side ? 'surge' : ''}">${score[side]}</strong></div>`
+        const name = escapeHTML(this.matchPlayerName(side))
+        return `<div class="score-side side-${side}"><img src="${this.portraits[a]}" alt="${athletes[a].name}" /><bdi class="score-name" title="${name}">${name}</bdi><strong class="${m?.phase === 'point' && m.pointBy === side ? 'surge' : ''}">${score[side]}</strong></div>`
       }
       this.hud.innerHTML = `<div class="scoreboard">${player(0)}<div class="score-mid">${status}</div>${m ? player(1) : ""}</div><button class="utility pause-button" data-do="pause" aria-label="${this.l('Pause','일시 정지')}">${icon('pause', 19)}</button>`
       this.lastHud = hudKey
@@ -239,7 +258,7 @@ export class UI {
     let text = ''
     if (m && screen === 'game') {
       if (m.phase === 'countdown') text = String(Math.max(1, Math.ceil(m.time)))
-      else if (m.phase === 'point' && m.pointBy !== null) text = this.l('POINT','득점') + ' / ' + athletes[this.state.characters[m.pointBy]].name
+      else if (m.phase === 'point' && m.pointBy !== null) text = this.l('POINT','득점') + ' / ' + this.matchPlayerName(m.pointBy)
       else if (m.phase === 'serve' && (m.server === 0 || mode === 'local')) {
         const key = keyName(this.state.settings.keys[m.server].attack)
         text = matchMedia('(pointer: coarse)').matches && mode !== 'local' ? this.l('TAP ATTACK TO SERVE','공격 버튼으로 서브') :

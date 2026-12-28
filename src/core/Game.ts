@@ -1,7 +1,7 @@
 import { GameLoop } from './GameLoop'
 import { InputManager } from './InputManager'
 import { AudioManager } from './AudioManager'
-import { actions, defaults, loadSettings, saveSettings, validKey, type Action, type Settings } from './Settings'
+import { actions, defaults, loadSettings, saveSettings, playerNameInput, validKey, type Action, type Settings } from './Settings'
 import { type Mode, type Screen } from './GameState'
 import { AIController, aiProfiles, difficulty, type Difficulty } from '../gameplay/AIController'
 import { Match, type MatchEvent } from '../gameplay/Match'
@@ -13,7 +13,7 @@ import { UI, type UIState } from '../ui/UI'
 export class Game {
   readonly state: UIState = {
     screen: 'menu', mode: 'ai', settings: loadSettings(), characters: [0, 1], arena: 0, level: 'normal',
-    drill: 'free', training: null, match: null, slot: 0, returnScreen: 'menu',
+    drill: 'free', training: null, match: null, matchNames: ['', ''], slot: 0, returnScreen: 'menu',
   }
   private readonly ui: UI
   private readonly renderer: Renderer
@@ -110,6 +110,7 @@ export class Game {
   }
   private begin() {
     const s = this.state
+    s.matchNames = [...s.settings.playerNames]
     s.match = s.mode === 'practice' ? null : new Match(s.settings.target, s.settings.sets)
     s.training = s.mode === 'practice' ? new Practice(s.drill) : null
     this.ai = new AIController(s.level)
@@ -226,6 +227,12 @@ export class Game {
   private edit(target: EventTarget | null) {
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
     const settings = this.state.settings
+    const nameSlot = target.dataset.playerName
+    if (this.state.screen === 'arenas' && (nameSlot === '0' || nameSlot === '1')) {
+      settings.playerNames[nameSlot === '0' ? 0 : 1] = playerNameInput(target.value)
+      saveSettings(settings)
+      return
+    }
     const value = Number(target.value)
     const setting = target.dataset.setting as keyof Settings | undefined
     if (setting) {

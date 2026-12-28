@@ -70,7 +70,7 @@ export class Renderer {
         line(c, `M${this.forecast.landing.x} ${FIELD.floor-25} v20`, '#f4ffe1', 2)
       }
     }
-    paintNet(c, fx.net, arena)
+    paintNet(c, fx.net)
     this.trailTick -= dt
     const dust = this.trailTick <= 0
     if (dust) this.trailTick = .055

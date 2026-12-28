@@ -2,6 +2,9 @@ import { type Target } from '../gameplay/Rules'
 export const actions = ['left', 'right', 'jump', 'attack', 'low'] as const
 export type Action = typeof actions[number]
 export type Keymap = Record<Action, string>
+export type PlayerNames = [string, string]
+export const PLAYER_NAME_LIMIT = 24
+export const playerNameInput = (value: unknown) => typeof value === 'string' ? value.slice(0, PLAYER_NAME_LIMIT).replace(/[\uD800-\uDBFF]$/, '') : ''
 export interface Settings {
   language: 'en' | 'ko'
   volume: number
@@ -11,6 +14,7 @@ export interface Settings {
   graphics: number
   particles: number
   keys: [Keymap, Keymap]
+  playerNames: PlayerNames
   target: Target
   sets: boolean
   vibration: boolean
@@ -22,6 +26,7 @@ export function defaults(): Settings {
     language: typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en',
     volume: .65, sfx: .8, mute: false, shake: 2, graphics: 2, particles: 2, target: 7,
     sets: false, vibration: false, touchSize: 1, touchOpacity: .8,
+    playerNames: ['', ''],
     keys: [
       { left: 'KeyA', right: 'KeyD', jump: 'KeyW', attack: 'KeyF', low: 'KeyS' },
       { left: 'ArrowLeft', right: 'ArrowRight', jump: 'ArrowUp', attack: 'ControlRight', low: 'ArrowDown' },
@@ -48,6 +53,9 @@ export function loadSettings(): Settings {
     }
     if ([5, 7, 11, 15].includes(data.target)) result.target = data.target
     if (['en', 'ko'].includes(data.language)) result.language = data.language
+    if (Array.isArray(data.playerNames)) {
+      result.playerNames = [playerNameInput(data.playerNames[0]), playerNameInput(data.playerNames[1])]
+    }
     if (Array.isArray(data.keys) && data.keys.length === 2) {
       const codes: unknown[] = data.keys.flatMap((map: Keymap | null) => actions.map(action => map?.[action]))
       if (codes.every(code => typeof code === 'string' && validKey(code)) && new Set(codes).size === 10) {

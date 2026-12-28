@@ -26,3 +26,7 @@ Generated `playtest/RALLY-RUSH-Windows-Playtest.zip` from the production build. 
 ## Typography pass
 
 Switched the interface to system sans-serif with an explicit Korean font stack. Reduced the pause title from up to 64 px to 34 px, corrected word wrapping and dialog spacing, and stacked the result layout on narrow screens. The game's wordmark keeps its original lettering. Rebuilt and verified the tracked Windows test-play ZIP. Build passed, Vitest passed all 19 tests, Playwright passed 19 tests with two expected CDP-only skips, and the extracted offline playtest passed. Reviewed the updated Korean pause and 320 px result screenshots.
+
+## Player labels and clean interface
+
+Added optional names below court selection, saved on the current browser, with localized fallback labels. Match labels are captured at the start of each match so editing the next match does not alter the previous result. Updated the menus and HUD to light neutral surfaces with a blue accent, and replaced the drawn net with a neutral mesh and white tape at the existing bounds. Reviewed the main, setup, match, pause and result screenshots. Production build and all 19 unit tests passed. Playwright passed 22 tests with two Chromium-only CDP skips. Rebuilt and tested the extracted Windows playtest ZIP offline.

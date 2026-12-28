@@ -7,3 +7,5 @@
 - Added a bilingual menu, customizable controls, local settings, practice drills, on-court trajectory, adjustable launcher, and action-based tutorial.
 - Added match presentation, synthesized effects, touch controls, developer tools, and automated physics, match, AI, and browser tests.
 - Simplified interface typography and adjusted Korean titles and dialog widths to keep labels readable at narrow viewport sizes.
+- Added optional player names on the court selection screen and used them in the scoreboard and win message.
+- Switched the interface to light surfaces and a single blue accent, and simplified the net artwork.
