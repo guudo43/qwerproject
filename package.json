@@ -1,0 +1,1 @@
+{"name":"rally-rush","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview","test":"vitest run","test:e2e":"playwright test"},"devDependencies":{"typescript":"^5.9.3","vite":"^7.3.1","vitest":"^4.0.18","@playwright/test":"^1.58.1","@types/node":"^24.0.0"}}
