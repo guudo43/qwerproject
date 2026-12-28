@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { skipOpening } from './skip-opening'
 import { mkdir } from 'node:fs/promises'
 
 test.use({ locale: 'ko-KR', colorScheme: 'light' })
@@ -35,6 +36,7 @@ test('both local rosters are displayed together and can be selected independentl
   await expect(bumo).toHaveAttribute('aria-pressed', 'true')
   await page.locator('[data-do="arenas"]').click()
   await page.locator('[data-do="start"]').click()
+  await skipOpening(page)
   await expect(page.locator('.score-side.side-0').getByRole('img', { name: 'BOLT' })).toBeVisible()
   await expect(page.locator('.score-side.side-1').getByRole('img', { name: 'BUMO' })).toBeVisible()
 })

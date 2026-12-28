@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { skipOpening } from './skip-opening'
 import { mkdir } from 'node:fs/promises'
 import type { Game } from '../../src/core/Game'
 
@@ -23,7 +24,8 @@ test('points animate on the scoring side and keep a plain-text callout with redu
   await action(page, 'arenas').click()
   await page.getByRole('textbox', { name: '플레이어 2', exact: true }).fill('태오 & <팀>')
   await action(page, 'start').click()
-  await page.clock.pauseAt(new Date('2026-12-01T00:00:30Z'))
+  await skipOpening(page)
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
 
   await score(page, 0)
   await page.clock.runFor(170)

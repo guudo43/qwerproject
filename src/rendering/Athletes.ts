@@ -77,12 +77,12 @@ function bumo(c: CanvasRenderingContext2D, mood: Expression, look: number) {
   if (mood === 'joy') shape(c, 'M16 -31 Q21 -27 26 -32 Q24 -20 18 -24 Z', '#f99586', '#643c3f', 1.5)
   for (const [x, y] of [[5, -37], [0, -35], [6, -33], [30, -41], [34, -39], [30, -36]]) ellipse(c, x, y, 1.1, 1.1, '#af7760')
 }
-function body(index: number, mood: Expression, look: number) {
-  const key = index + '/' + mood + '/' + look
+function body(index: number, mood: Expression, look: number, density: number) {
+  const key = index + '/' + mood + '/' + look + '/' + density
   const existing = cached.get(key)
   if (existing) return existing
-  const { canvas, ctx } = surface(224, 230)
-  ctx.scale(2, 2)
+  const { canvas, ctx } = surface(112 * density, 115 * density)
+  ctx.scale(density, density)
   ctx.translate(58, 100)
   ;[moki, bolt, pip, bumo][index](ctx, mood, look)
   cached.set(key, canvas)
@@ -92,9 +92,9 @@ const limbColors = [
   ['#207f82', '#61d6bd', '#b7f7d9'], ['#c3533e', '#fb923d', '#ffe1a4'],
   ['#7567b7', '#bd9ce5', '#f0ddff'], ['#c89163', '#ebbc83', '#fff1c3'],
 ]
-export interface AthletePose { x: number; y: number; face: number; stretch: number; squash: number; tilt: number; stride: number; arm: number; airborne: boolean; charge: number; mood: Expression; look: number; size?: number }
+export interface AthletePose { x: number; y: number; face: number; stretch: number; squash: number; tilt: number; stride: number; arm: number; airborne: boolean; charge: number; mood: Expression; look: number; size?: number; serveHand?: readonly [number, number] }
 export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: AthletePose) {
-  const { x, y, face, stretch, squash, tilt, stride, arm, airborne, charge, mood, look, size = 1 } = pose
+  const { x, y, face, stretch, squash, tilt, stride, arm, airborne, charge, mood, look, size = 1, serveHand } = pose
   const [dark, base, light] = limbColors[index]
   c.save()
   c.translate(x, y)
@@ -110,12 +110,14 @@ export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: A
   }
   foot(-21 + stride, -1 - (airborne ? 8 : Math.max(0, stride * .25)), stride * .019)
   foot(15 - stride, -1 - (airborne ? 3 : Math.max(0, -stride * .25)), -stride * .017)
-  c.save()
-  c.translate(27, -42)
-  c.rotate(arm)
-  shape(c, 'M-5 -9 Q7 -16 23 -10 Q35 -4 27 5 Q20 11 5 10 Q-5 6 -5 -9 Z', gradient(c, -14, 10, [light, base, dark]), edge, 2.5)
-  c.restore()
-  c.drawImage(body(index, mood, look), -58, -100, 112, 115)
+  if (!serveHand) {
+    c.save()
+    c.translate(27, -42)
+    c.rotate(arm)
+    shape(c, 'M-5 -9 Q7 -16 23 -10 Q35 -4 27 5 Q20 11 5 10 Q-5 6 -5 -9 Z', gradient(c, -14, 10, [light, base, dark]), edge, 2.5)
+    c.restore()
+  }
+  c.drawImage(body(index, mood, look, size >= 3 ? 5 : 2), -58, -100, 112, 115)
   c.save()
   c.translate(-27, -27)
   c.rotate(-arm * .57)
@@ -130,6 +132,15 @@ export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: A
     }
   }
   c.restore()
+  if (serveHand) {
+    const [handX, handY] = serveHand
+    const elbowX = (handX + 21) / 2 + 10
+    const elbowY = (handY - 40) / 2 + 10
+    const armPath = `M22 -41 Q${elbowX} ${elbowY} ${handX} ${handY}`
+    line(c, armPath, edge, 17)
+    line(c, armPath, base, 12)
+    ellipse(c, handX, handY, 11, 9, gradient(c, handY - 9, handY + 9, [light, base, dark]), edge, 2.3)
+  }
   c.restore()
 }
 export function portrait(index: number) {

@@ -2,7 +2,8 @@ import { FIELD, physics, sign, type Command, type Side } from '../physics/Physic
 import { World, type WorldEvent } from '../physics/World'
 import { opposite, wins, type Target } from './Rules'
 export type Phase = 'countdown' | 'serve' | 'rally' | 'point' | 'finished'
-export type MatchEvent = WorldEvent | { kind: 'point' | 'start' | 'end' | 'let'; side?: Side; x: number; y: number }
+type MatchSignal = 'point' | 'start' | 'end' | 'let' | 'toss'
+export type MatchEvent = WorldEvent | { kind: MatchSignal; side?: Side; x: number; y: number }
 export class Match {
   readonly world = new World()
   score = [0, 0]
@@ -18,6 +19,7 @@ export class Match {
   perfect = [0, 0]
   saves = [0, 0]
   server: Side = 0
+  serveWindupLeft: number | null = null
   winner: Side | null = null
   pointBy: Side | null = null
   nextSet = false
@@ -25,12 +27,13 @@ export class Match {
   constructor(readonly target: Target, readonly bestOfThree = false) {
     this.world.reset(0)
   }
-  private signal(kind: 'point' | 'start' | 'end' | 'let', side?: Side) {
+  private signal(kind: MatchSignal, side?: Side) {
     this.events.push({ kind, side, x: this.world.ball.x, y: kind === 'point' ? FIELD.floor : this.world.ball.y })
   }
   private prepare() {
     this.world.reset(this.server)
     this.phase = 'serve'
+    this.serveWindupLeft = null
     this.time = physics.serveDelay
     this.touches = this.rallyTime = this.stillTime = 0
   }
@@ -67,14 +70,21 @@ export class Match {
       return
     }
     if (this.phase === 'serve') {
-      if (this.time > 0 && !commands[this.server].attack) return
+      if (this.serveWindupLeft === null) {
+        if (this.time > physics.serveWindup && !commands[this.server].attack) return
+        this.serveWindupLeft = physics.serveWindup
+        this.signal('toss', this.server)
+        return
+      }
+      this.serveWindupLeft -= dt
+      if (this.serveWindupLeft > 1e-9) return
+      this.serveWindupLeft = null
       const x = this.world.players[this.server].x
-      this.world.launch(x, 391, sign(this.server) * physics.serveSpeed, -physics.serveLift)
+      this.world.launch(x, physics.serveY, sign(this.server) * physics.serveSpeed, -physics.serveLift)
       this.world.ball.last = this.server
       this.world.ball.spin = sign(this.server) * 8
       this.touches = 1
-      this.signal('start', this.server)
-      this.events.push({ kind: 'serve', side: this.server, x, y: 391 })
+      this.events.push({ kind: 'serve', side: this.server, x, y: physics.serveY })
       this.phase = 'rally'
       return
     }

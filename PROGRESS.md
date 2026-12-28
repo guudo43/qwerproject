@@ -50,3 +50,11 @@ Recomposed the main menu around the original full-stage artwork and gave each ve
 During QA, a WebKit pause click coincided with a change to the score display and was lost when the HUD markup was rebuilt. The pause control now stays mounted during scoreboard updates. The venue browser test covers retained focus and successful pause after a live HUD update.
 
 Production build, 20 unit tests, and 31 browser tests passed. The two expected skips were the mobile Chromium CDP test in the desktop Chromium and WebKit projects. Updated the visual captures and verified the extracted Windows ZIP in offline Chromium. Real Windows hardware and a physical iPad were unavailable.
+
+## Venue openings and serve choreography
+
+Added a 4.15-second match introduction for the initial AI and local match. The venue shot shows Sunset Bay gulls and a downward camera move, Neon Arena spectators waving light sticks, or Sky Garden wind and original instrumental audio. The second shot shows the selected athletes and escaped match nicknames on sliding versus nameplates. Escape and the on-screen button skip the opening. Practice and rematches still go straight to play or the countdown. The presentation clock aligns with the opening audio even when the rendering frame rate drops. Backgrounding pauses the opening and defers the start of the match.
+
+Neon Arena's score reaction is clipped to the stands and uses animated spectator arms. Serves now have a 0.35-second toss and contact lead-in. The 391 px launch height, horizontal speed of 465 px/s, vertical speed of −700 px/s, spin and collision behavior are preserved. Tests compare both mirrored serves against the former trajectory for 95 fixed steps. Reviewed the venue shots, landscape and portrait matchups, and four serve frames. Physical Windows hardware and iPad were unavailable.
+
+Final verification passed the production build, 22 unit tests, 37 browser tests with two expected CDP-only skips, and one offline Chromium playtest of the extracted Windows ZIP. The package plays the same introduction and includes all three sound clips inline.

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { skipOpening } from './skip-opening'
 import { mkdir } from 'node:fs/promises'
 import type { Game } from '../../src/core/Game'
 type TestWindow = Window & { __rally: Game }
@@ -14,6 +15,7 @@ async function start(page: Page, mode: 'ai' | 'local' | 'practice') {
   await action(page, 'arenas').click()
   await action(page, 'arena:1').click()
   await action(page, 'start').click()
+  if (mode !== 'practice') await skipOpening(page)
   await expect(page.locator('main')).toHaveAttribute('data-screen','game')
 }
 
@@ -99,6 +101,7 @@ test('local match ends through real physics and can rematch or change selections
   await action(page, 'back').click()
   await start(page, 'local')
   await forceClockSteps(page, 315)
+  await expect(page.locator('.score-mid')).toHaveText('P1 SERVE')
   await page.keyboard.press('KeyF')
   await expect(page.locator('.score-mid')).toHaveText('NEON ARENA')
   await page.keyboard.down('KeyD')
@@ -149,6 +152,7 @@ test('practice launcher, trajectory and action-based tutorial', async ({ page })
 
 test('real simultaneous touch, partial release and cancellation', async ({ page, context, browserName }, testInfo) => {
   test.skip(browserName !== 'chromium' || testInfo.project.name !== 'chromium-mobile', 'CDP supplies real multi-contact input in Chromium mobile.')
+  await page.clock.install()
   await start(page, 'practice')
   const cdp = await context.newCDPSession(page)
   const toolbar = await page.locator('.practice-bar').boundingBox()
@@ -164,6 +168,7 @@ test('real simultaneous touch, partial release and cancellation', async ({ page,
     })
   })
   const right = await button('right',1), jump = await button('jump',2), attack = await button('attack',3)
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [right,jump,attack] })
   await expect(page.locator('.touch-button.pressed')).toHaveCount(3)
   const p = await page.evaluate(async () => {
@@ -182,6 +187,7 @@ test('real simultaneous touch, partial release and cancellation', async ({ page,
   await expect(page.locator('[data-touch="jump"]')).not.toHaveClass(/pressed/)
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
   await expect(page.locator('.touch-button.pressed')).toHaveCount(0)
+  await page.clock.resume()
   await mkdir('docs/screenshots', { recursive: true })
   await page.screenshot({ path: 'docs/screenshots/07-touch-practice.png', animations: 'disabled' })
 })
@@ -200,6 +206,7 @@ test('viewport sweep and visual captures', async ({ page }, testInfo) => {
   await action(page, 'arenas').click()
   if (capture) await page.screenshot({ path: 'docs/screenshots/04-courts.png', animations: 'disabled' })
   await action(page, 'start').click()
+  await skipOpening(page)
   await forceClockSteps(page, 120 * 4 + 140)
   if (capture) await page.screenshot({ path: 'docs/screenshots/05-match.png', animations: 'disabled' })
   for (const [width,height] of [[1920,1080],[1366,768],[1024,768],[1180,820],[844,390],[390,844]]) {

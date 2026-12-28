@@ -9,8 +9,8 @@ export const physics = {
   sweetTime: .026, sweetForward: 65, sweetUp: 64, sweetWidth: 23, sweetHeight: 31,
   feintClearance: 26, downClearance: 16, diveWidth: .71, diveHeight: .53, receiveSpeedX: 585, receiveSpeedY: 420,
   receiveLift: 147, receiveBias: 180, contactSlop: .75, separationSlop: .02,
-  substepDistance: 7, serveDelay: 2.3,
-  serveSpeed: 465, serveLift: 700, rallyLimit: 45, pointDelay: .9,
+  substepDistance: 7, serveDelay: 2.3, serveWindup: .35,
+  serveY: 391, serveSpeed: 465, serveLift: 700, rallyLimit: 45, pointDelay: .9,
 }
 export type Side = 0 | 1
 export type Move = -1 | 0 | 1

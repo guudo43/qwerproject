@@ -6,6 +6,7 @@ import { type Match } from '../gameplay/Match'
 import { athletes, portrait } from '../rendering/Athletes'
 import { courts, courtThumbnail } from '../rendering/Courts'
 import { drills, lesson, type Drill, type Practice } from '../scenes/Practice'
+import { openingDuration, openingEase, venueShotDuration } from '../scenes/Opening'
 import { icon } from './Icons'
 
 export interface UIState {
@@ -37,6 +38,7 @@ export class UI {
   private readonly hud: HTMLElement
   private readonly scoreboard: HTMLElement
   private readonly pauseButton: HTMLButtonElement
+  private readonly opening: HTMLElement
   private readonly overlay: HTMLElement
   private readonly utilities: HTMLElement
   private readonly help: HTMLElement
@@ -52,6 +54,7 @@ export class UI {
         <section class="stage"><div class="venue-art" aria-hidden="true"></div><div class="hero-art" aria-hidden="true"></div>
           <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas>
             <div class="hud" hidden><div class="scoreboard"></div><button class="utility pause-button" type="button" data-do="pause">${icon('pause', 19)}</button></div>
+            <section class="opening" hidden></section>
             <div class="event-banner" aria-live="polite" aria-atomic="true"></div></div><div class="touch-controls"></div>
           <div class="panel"></div><div class="practice-bar"></div>
         </section><footer class="bottombar"></footer></main>`
@@ -62,6 +65,7 @@ export class UI {
     this.hud = root.querySelector<HTMLElement>('.hud')!
     this.scoreboard = root.querySelector<HTMLElement>('.scoreboard')!
     this.pauseButton = root.querySelector<HTMLButtonElement>('.pause-button')!
+    this.opening = root.querySelector<HTMLElement>('.opening')!
     this.overlay = root.querySelector<HTMLElement>('.event-banner')!
     this.utilities = root.querySelector<HTMLElement>('.utilities')!
     this.help = root.querySelector<HTMLElement>('.bottombar')!
@@ -204,6 +208,28 @@ export class UI {
       `<label>${key}<input type="number" aria-label="${key}" data-launch="${key}" min="${min}" max="${max}" value="${p.launch[key as keyof typeof p.launch]}"/></label>`).join('')}
     </div></details><span class="lesson" role="status"></span></div>`
   }
+  private openingContent() {
+    const nameplate = (side: 0 | 1) => {
+      const athlete = athletes[this.state.characters[side]]
+      return `<div class="nameplate nameplate-${side}" style="--athlete-ink:${athlete.color}">
+        <span>${athlete.name}</span><bdi dir="auto">${escapeHTML(this.matchPlayerName(side))}</bdi></div>`
+    }
+    return `<h1 class="opening-title">${courts[this.state.arena].name}</h1>
+      <div class="face-off" role="group" aria-label="${this.l('Matchup', '대진')}">
+        ${nameplate(0)}<span class="versus-mark">VS</span>${nameplate(1)}
+      </div>
+      <button class="skip-opening" type="button" data-do="skip-opening">${this.l('SKIP', '건너뛰기')}${icon('chevron', 14)}</button>`
+  }
+  paintOpening(elapsed: number, reduced: boolean) {
+    const versus = elapsed >= venueShotDuration
+    const shot = versus ? 'versus' : 'venue'
+    if (this.opening.dataset.shot !== shot) this.opening.dataset.shot = shot
+    const enter = reduced ? 1 : openingEase(versus ? (elapsed - venueShotDuration - .11) / .31 : elapsed / .4)
+    const exit = reduced ? 0 : openingEase(versus ? (elapsed - openingDuration + .2) / .2 : (elapsed - venueShotDuration + .26) / .26)
+    this.opening.style.setProperty('--shot-entry', String(enter))
+    this.opening.style.setProperty('--shot-exit', String(exit))
+    this.opening.style.setProperty('--shot-alpha', String(enter * (1 - exit)))
+  }
   layout() {
     const {screen, settings, mode, arena} = this.state
     document.documentElement.lang = settings.language
@@ -221,10 +247,15 @@ export class UI {
     this.utility()
     const content: Record<Screen, () => string> = {
       menu: () => this.menu(), mode: () => this.mode(), characters: () => this.characters(), arenas: () => this.arenas(),
-      settings: () => this.settings(), practice: () => this.practice(), game: () => '', paused: () => this.paused(), result: () => this.result(),
+      settings: () => this.settings(), practice: () => this.practice(), opening: () => '', game: () => '', paused: () => this.paused(), result: () => this.result(),
     }
     this.panel.innerHTML = content[screen]()
-    this.panel.hidden = screen === 'game'
+    this.panel.hidden = screen === 'game' || screen === 'opening'
+    this.opening.hidden = screen !== 'opening'
+    if (screen === 'opening') {
+      this.opening.innerHTML = this.openingContent()
+      this.paintOpening(0, false)
+    }
     this.hud.hidden = screen !== 'game' && screen !== 'paused' && screen !== 'result'
     this.pauseButton.hidden = screen !== 'game'
     this.pauseButton.setAttribute('aria-label', this.l('Pause','일시 정지'))
@@ -289,7 +320,7 @@ export class UI {
         const name = escapeHTML(this.matchPlayerName(m.pointBy))
         banner = `<div class="point-callout"><span class="point-label">${this.l('POINT', '득점')}</span>
           <bdi class="point-name">${name}</bdi></div>`
-      } else if (m.phase === 'serve' && (m.server === 0 || mode === 'local')) {
+      } else if (m.phase === 'serve' && m.serveWindupLeft === null && (m.server === 0 || mode === 'local')) {
         const key = keyName(this.state.settings.keys[m.server].attack)
         const text = matchMedia('(pointer: coarse)').matches && mode !== 'local' ? this.l('TAP ATTACK TO SERVE','공격 버튼으로 서브') :
           this.l('PRESS ' + key + ' TO SERVE', key + ' 키로 서브')

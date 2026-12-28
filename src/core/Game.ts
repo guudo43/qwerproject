@@ -6,6 +6,7 @@ import { type Mode, type Screen } from './GameState'
 import { AIController, aiProfiles, difficulty, type Difficulty } from '../gameplay/AIController'
 import { Match, type MatchEvent } from '../gameplay/Match'
 import { Practice, drills, type Drill, type Launch } from '../scenes/Practice'
+import { openingDuration, venueShotDuration } from '../scenes/Opening'
 import { clamp, physics, type Side } from '../physics/PhysicsConfig'
 import { Renderer } from '../rendering/Renderer'
 import { UI, type UIState } from '../ui/UI'
@@ -26,6 +27,8 @@ export class Game {
   private resultEdit?: { screen: 'characters' | 'arenas'; roster: [number, number]; arena: number }
   private time = 0
   private menuIdle = 0
+  private openingStartedAt = 0
+  private openingHiddenAt = 0
   private debug = false
   private debugPanel?: HTMLElement
   private previousTouches = 0
@@ -66,6 +69,19 @@ export class Game {
       }
     })
     root.addEventListener('lostpointercapture', event => this.input.endPointer((event as PointerEvent).pointerId))
+    document.addEventListener('visibilitychange', () => {
+      if (this.state.screen !== 'opening') return
+      const now = performance.now()
+      if (document.hidden) {
+        this.openingHiddenAt = now
+        this.audio.stopOpening()
+      } else if (this.openingHiddenAt) {
+        this.openingStartedAt += now - this.openingHiddenAt
+        this.openingHiddenAt = 0
+        const elapsed = (now - this.openingStartedAt) / 1000
+        if (elapsed < venueShotDuration) this.audio.beginOpening(this.state.arena, elapsed)
+      }
+    })
     window.addEventListener('keydown', event => {
       this.audio.unlock()
       if (event.code === 'Escape' && !event.defaultPrevented && !event.repeat) this.back()
@@ -82,6 +98,7 @@ export class Game {
     new GameLoop(() => this.tick(), (alpha, dt, fps, ms) => this.draw(alpha, dt, fps, ms))
   }
   private navigate(screen: Screen) {
+    if (this.state.screen === 'opening' && screen !== 'opening') this.audio.stopOpening()
     this.input.clear()
     this.binding = undefined
     this.state.screen = screen
@@ -97,7 +114,8 @@ export class Game {
   }
   private back() {
     const { screen, mode, returnScreen } = this.state
-    if (screen === 'settings') this.navigate(returnScreen)
+    if (screen === 'opening') this.finishOpening()
+    else if (screen === 'settings') this.navigate(returnScreen)
     else if (screen === this.resultEdit?.screen) {
       this.state.arena = this.resultEdit.arena
       this.state.characters = this.resultEdit.roster
@@ -108,7 +126,7 @@ export class Game {
     else if (screen === 'game' || screen === 'paused') this.pause()
     else if (screen !== 'menu') this.navigate('menu')
   }
-  private begin() {
+  private begin(showOpening: boolean) {
     const s = this.state
     s.matchNames = [...s.settings.playerNames]
     s.match = s.mode === 'practice' ? null : new Match(s.settings.target, s.settings.sets)
@@ -117,8 +135,18 @@ export class Game {
     this.previousTouches = 0
     this.resultEdit = undefined
     this.renderer.effects.reset()
-    this.navigate('game')
-    this.audio.play('start')
+    if (showOpening && s.match) {
+      this.navigate('opening')
+      this.openingStartedAt = performance.now()
+      this.openingHiddenAt = 0
+      this.audio.beginOpening(s.arena)
+    } else {
+      this.navigate('game')
+      this.audio.play('start')
+    }
+  }
+  private finishOpening() {
+    if (this.state.screen === 'opening') this.navigate('game')
   }
   private async fullscreen() {
     const shell = this.ui.shell
@@ -170,7 +198,9 @@ export class Game {
         }
         break
       case 'arena': s.arena = clamp(Number(arg), 0, 2); this.redrawAndFocus(value); break
-      case 'start': case 'rematch': this.begin(); break
+      case 'start': this.begin(true); break
+      case 'rematch': this.begin(false); break
+      case 'skip-opening': this.finishOpening(); break
       case 'pause': this.pause(); break
       case 'resume': this.navigate('game'); break
       case 'mute':
@@ -297,8 +327,20 @@ export class Game {
     }
   }
   private draw(alpha: number, dt: number, fps: number, ms: number) {
-    const { screen, match, training, characters, arena, settings } = this.state
+    const { match, training, characters, arena, settings } = this.state
+    let screen = this.state.screen
     this.time += dt
+    if (screen === 'opening') {
+      const elapsed = (performance.now() - this.openingStartedAt) / 1000
+      if (elapsed >= openingDuration) {
+        this.finishOpening()
+        screen = 'game'
+      } else {
+        this.renderer.drawOpening(arena, characters, elapsed, settings.graphics, this.reduced.matches)
+        this.ui.paintOpening(elapsed, this.reduced.matches)
+        return
+      }
+    }
     if (screen === 'menu') {
       this.menuIdle += dt
       if (this.menuIdle > 19 && !this.reduced.matches) {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { skipOpening } from './skip-opening'
 import { mkdir } from 'node:fs/promises'
 import type { Game } from '../../src/core/Game'
 
@@ -29,6 +30,7 @@ test('the selected court carries its artwork and palette through menus and match
     const image = await card.locator('img').getAttribute('src')
     expect(await backdrop.evaluate(element => getComputedStyle(element).backgroundImage)).toContain(image)
     await action('start').click()
+    await skipOpening(page)
     await expect(page.locator('.scoreboard')).toHaveCSS('border-top-color', venue.accent)
     await expect(backdrop).toBeHidden()
     await pause.focus()

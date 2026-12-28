@@ -1,0 +1,95 @@
+[data-screen=opening] .field { display: block; }
+.app-shell[data-screen=opening] .venue-art { display: none; }
+
+.opening {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.opening[hidden] { display: none; }
+.opening-title {
+  position: absolute;
+  inset: auto 7% 8%;
+  margin: 0;
+  color: var(--ink);
+  font: italic 900 clamp(30px, 9cqw, 120px)/.91 var(--headline);
+  text-shadow: 0 .06em .16em #0c1029a8;
+  opacity: var(--shot-alpha);
+  transform: translate(calc((var(--shot-entry) - 1) * .25em),calc(var(--shot-exit) * .25em));
+}
+.opening-title::after {
+  content: '';
+  display: block;
+  width: .72em;
+  height: .055em;
+  margin: .15em 0 0 .045em;
+  transform: skewX(-24deg);
+  background: var(--accent-ui);
+}
+.skip-opening {
+  position: absolute;
+  z-index: 1;
+  inset: 4% 3% auto auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 35px;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px 5px 10px 5px;
+  color: var(--ink);
+  background: var(--scrim);
+  font-weight: 750;
+  font-size: clamp(10px, 1.3cqw, 15px);
+}
+.skip-opening:hover { color: var(--accent-ui); background: var(--canvas); }
+.face-off {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13% minmax(0, 1fr);
+  align-items: end;
+  gap: 2%;
+  position: absolute;
+  inset: auto 5% 7%;
+}
+.opening[data-shot=venue] .face-off, .opening[data-shot=versus] .opening-title { display: none; }
+.nameplate {
+  --name-slide: -105%;
+  min-width: 0;
+  position: relative;
+  padding: .62em .95em .68em;
+  border-top: 3px solid var(--athlete-ink);
+  color: var(--ink);
+  background: linear-gradient(100deg,var(--canvas),var(--scrim));
+  font-size: clamp(8px,1.38cqw,18px);
+  border-radius: 3px;
+  opacity: var(--shot-alpha);
+  transform: translateX(calc(var(--name-slide) * (1 - var(--shot-entry) + var(--shot-exit) * .12)));
+}
+.nameplate-1 { --name-slide: 105%; text-align: right; background: linear-gradient(260deg,var(--canvas),var(--scrim)); }
+.nameplate span {
+  display: block;
+  margin-bottom: .18em;
+  color: var(--athlete-ink);
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.nameplate bdi {
+  display: block;
+  font: italic 900 clamp(14px,4.3cqw,56px)/1.08 var(--headline);
+  overflow-wrap: anywhere;
+  text-shadow: 0 .07em .12em #0a0e21;
+}
+.nameplate bdi:lang(ko) { font-family: var(--ui-font); font-style: normal; letter-spacing: -.045em; font-size: clamp(13px,3.5cqw,45px); }
+.versus-mark {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  padding: .12em .12em .18em 0;
+  color: var(--action-ink);
+  background: var(--accent-ui);
+  clip-path: polygon(21% 0, 100% 0, 79% 100%, 0 100%);
+  font: italic 900 clamp(20px,7.5cqw,100px)/.88 var(--headline);
+  opacity: var(--shot-alpha);
+  transform: scale(calc(1 + (1 - var(--shot-entry)) * .24 - var(--shot-exit) * .06));
+}

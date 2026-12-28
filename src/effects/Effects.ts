@@ -60,6 +60,9 @@ export class Effects {
         this.ring(x, y, perfect ? 106 : 65, perfect ? .43 : .25, perfect ? '#fff5a5' : '#86f8ed')
         this.burst(x, y, full ? perfect ? 28 : 18 : 10, perfect ? '#ffe68c' : '#7ffff2', 350, Math.atan2(dy ?? 0, dx ?? 1))
       }
+    } else if (kind === 'serve') {
+      this.impact = .075
+      if (intensity && allowMotion) this.ring(x, y, 27, .14, '#fff3c6')
     } else if (kind === 'receive' || kind === 'dive' || kind === 'feint') {
       this.impact = .105
       if (intensity) {

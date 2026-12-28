@@ -1,6 +1,7 @@
 import { mix, poseOf } from '../animation/Pose'
+import { poseServe } from '../animation/ServePose'
 import { type World, playerBox } from '../physics/World'
-import { FIELD, physics } from '../physics/PhysicsConfig'
+import { clamp, FIELD, physics } from '../physics/PhysicsConfig'
 import { predict } from '../physics/Trajectory'
 import { type Match } from '../gameplay/Match'
 import { type AIController } from '../gameplay/AIController'
@@ -9,6 +10,7 @@ import { Effects } from '../effects/Effects'
 import { courtThumbnail, paintCourtDetails, paintNet } from './Courts'
 import { ellipse, gradient, line, shape, surface } from './Brush'
 import { paintAthlete } from './Athletes'
+import { OpeningScene } from './OpeningScene'
 
 type Prediction = ReturnType<typeof predict>
 export class Renderer {
@@ -21,6 +23,7 @@ export class Renderer {
   private arena = -1
   private canvasWidth = 0
   private canvasHeight = 0
+  private opening?: OpeningScene
   private freezePose?: [ReturnType<typeof poseOf>, ReturnType<typeof poseOf>]
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.c = canvas.getContext('2d', { desynchronized: true })!
@@ -45,6 +48,12 @@ export class Renderer {
       this.canvas.height = this.canvasHeight = height
     }
   }
+  drawOpening(arena: number, roster: [number, number], elapsed: number, quality: number, reduced: boolean) {
+    this.resize(quality)
+    this.opening ??= new OpeningScene()
+    this.c.setTransform(this.canvasWidth / 1280, 0, 0, this.canvasHeight / 720, 0, 0)
+    this.opening.draw(this.c, arena, roster, elapsed, reduced)
+  }
   draw(world: World, roster: [number, number], arena: number, alpha: number, dt: number, time: number, settings: Settings,
     match?: Match, showPath = false, debug = false, ai?: AIController, practice = false) {
     this.resize(settings.graphics)
@@ -56,11 +65,14 @@ export class Renderer {
     c.setTransform(this.canvasWidth / 1280, 0, 0, this.canvasHeight / 720, 0, 0)
     c.clearRect(0, 0, 1280, 720)
     c.save()
-    if (fx.shake && settings.shake && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (fx.shake && settings.shake && !reduced) {
       const amplitude = Math.min(3, fx.shake * 9.3) * (settings.shake === 1 ? .5 : 1)
       c.translate(Math.sin(time * 182) * amplitude, Math.cos(time * 173) * amplitude * .6)
     }
-    paintCourtDetails(c, arena, time, match?.phase === 'point')
+    const cheer = match?.phase === 'point' && settings.particles
+      ? clamp(Math.min((physics.pointDelay - match.time) * 11, match.time * 4), 0, 1) * (settings.particles === 2 ? 1 : .65) : 0
+    paintCourtDetails(c, arena, time, cheer, reduced ? 0 : time)
     if (showPath || debug) {
       this.forecastTime -= dt
       if (!this.forecast || this.forecastTime <= 0) { this.forecast = predict(b, 3.25); this.forecastTime = .085 }
@@ -76,14 +88,16 @@ export class Renderer {
     if (dust) this.trailTick = .055
     const visiblePlayers = match?.phase === 'finished' ? [] : practice ? world.players.slice(0, 1) : world.players
     const poses: [ReturnType<typeof poseOf>, ReturnType<typeof poseOf>] = [poseOf(world.players[0], b, alpha, time, 'neutral'), poseOf(world.players[1], b, alpha, time, 'neutral')]
+    const serve = match && poseServe(match, poses[match.server], alpha)
     if (fx.freeze && !this.freezePose) {
       this.freezePose = [poseOf(world.players[0], b, 1, time, 'neutral'), poseOf(world.players[1], b, 1, time, 'neutral')]
     } else if (!fx.freeze) this.freezePose = undefined
     for (const p of visiblePlayers) {
       const reaction = match?.phase === 'finished' ? match.winner === p.side ? 'win' : 'defeat'
         : match?.phase === 'point' ? match.pointBy === p.side ? 'point' : 'lost' : 'neutral'
-      const pose = this.freezePose?.[p.side] ?? (reaction === 'neutral' ? poses[p.side] : poseOf(p, b, alpha, time, reaction))
-      const lift = FIELD.floor - p.y
+      const servePose = match?.server === p.side ? serve?.player : undefined
+      const pose = this.freezePose?.[p.side] ?? servePose ?? (reaction === 'neutral' ? poses[p.side] : poseOf(p, b, alpha, time, reaction))
+      const lift = FIELD.floor - (servePose?.y ?? p.y)
       ellipse(c, pose.x, FIELD.floor + 4, 38 - lift * .07, 8 - lift * .02, '#1625415f')
       if (p.dive > physics.diveRecovery && settings.particles) {
         c.save(); c.globalAlpha = .16; paintAthlete(c, roster[p.side], { ...pose, x: pose.x - p.diveDirection * 28 }); c.restore()
@@ -109,7 +123,9 @@ export class Renderer {
       line(c, `M${ai.target} 450 V560`, '#fcff82', 2)
       if (ai.landing) ellipse(c, ai.landing.x, FIELD.floor, 15, 4, '#ffb878', '#fff')
     }
-    const { x, y, a } = fx.ball(mix(b.px, b.x, alpha), mix(b.py, b.y, alpha), mix(b.previousAngle, b.angle, alpha))
+    const servedBall = serve?.ball
+    const { x, y, a } = fx.ball(servedBall?.x ?? mix(b.px, b.x, alpha), servedBall?.y ?? mix(b.py, b.y, alpha),
+      servedBall?.angle ?? mix(b.previousAngle, b.angle, alpha))
     if (match?.phase !== 'finished') {
       const height = FIELD.floor - y
       ellipse(c, x, FIELD.floor + 1, Math.max(9,22 - height * .03), Math.max(2,6 - height * .008), '#1829435c')

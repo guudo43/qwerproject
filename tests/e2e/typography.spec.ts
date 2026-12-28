@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { skipOpening } from './skip-opening'
 import { mkdir } from 'node:fs/promises'
 import type { Game } from '../../src/core/Game'
 
@@ -45,6 +46,7 @@ test('Korean titles and labels fit the menu, pause, and result layouts', async (
   await action(page, 'arenas').click()
   await expectTextToFit(page.getByRole('heading', { name: '코트 선택' }), true)
   await action(page, 'start').click()
+  await skipOpening(page)
   await page.keyboard.press('Escape')
 
   const pauseTitle = page.getByRole('heading', { name: '일시 정지' })

@@ -61,3 +61,9 @@ Playwright의 개별 포인터 해제 검사는 여러 브라우저 접점 중 �
 세 코트를 차례로 선택해 기존 배경 그림, 시작 버튼, 경기 점수판, 일시 정지 버튼과 메인 메뉴가 선택한 테마를 사용하는지 Chromium과 WebKit에서 검사했습니다. 320 × 700부터 1920 × 1080까지 다섯 크기에서 한글 메인 메뉴 버튼의 표시 영역을 확인했습니다. 최종 Windows ZIP은 클라우드의 오프라인 Chromium에서 압축을 푼 HTML로 AI, 2인 키보드 대전과 연습을 실행했습니다.
 
 [메인](screenshots/01-main.png) · [Sunset Bay](screenshots/venue-sunset.jpg) · [Neon Arena](screenshots/venue-neon.jpg) · [Sky Garden](screenshots/venue-garden.jpg) · [세로 화면](screenshots/venue-mobile-ko.jpg)
+
+## 경기 오프닝과 서브
+
+세 코트에서 배경 컷과 각 오디오 버퍼가 시작되는지 확인했습니다. 선택한 두 선수, 특수문자를 포함한 닉네임, 오프닝 건너뛰기와 카운트다운 연결을 Chromium과 WebKit에서 검사합니다. 네온 아레나에서는 실제 득점 이후 관중석의 응원봉 픽셀이 프레임마다 바뀌고 코트 쪽 검사 영역에 남지 않는지 확인했습니다. 서브는 양쪽 방향에서 타격 이벤트가 한 번만 발생하며 최초 위치, 속도, 회전과 이후 95 물리 스텝의 궤적이 기존과 일치하는지 검사했습니다.
+
+[선셋 베이](screenshots/opening-1.jpg) · [네온 아레나](screenshots/opening-2.jpg) · [스카이 가든](screenshots/opening-3.jpg) · [한글 대진](screenshots/opening-versus-ko.jpg) · [네온 득점](screenshots/neon-point-crowd.jpg) · [서브 준비부터 비행까지](screenshots/serve-sequence.jpg)

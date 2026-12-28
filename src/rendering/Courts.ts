@@ -1,5 +1,6 @@
 import { FIELD } from '../physics/PhysicsConfig'
 import { ellipse, gradient, line, shape, surface } from './Brush'
+import { paintAudience, paintCrowdCheer } from './Crowd'
 export const courts = [
   { theme: 'sunset', name: 'SUNSET BAY', en: 'Coastal court', ko: '노을이 지는 해변' },
   { theme: 'neon', name: 'NEON ARENA', en: 'Night court', ko: '네온빛 실내 코트' },
@@ -98,11 +99,8 @@ function neon(c: CanvasRenderingContext2D) {
   for (let row = 0; row < 5; row++) {
     const y = 309 + row * 27
     line(c, `M0 ${y+13} L232 ${y} H1048 L1280 ${y+13}`, '#191a31', 7)
-    for (let i = 0; i < 94; i++) {
-      const x = 8 + i * 14 + seeded(i + row * 13) * 8, jitter = seeded(i + row * 311) * 8
-      ellipse(c, x, y + jitter, 1.4 + seeded(i) * 2, 2.8, ['#c070c2bb', '#6b9cdb88', '#5a529a', '#edb3e1a0'][Math.floor(seeded(i + row * 77) * 4)])
-    }
   }
+  paintAudience(c)
   shape(c, 'M0 462 L184 430 H1096 L1280 462 V509 H0Z', '#1e2543')
   line(c, 'M0 463 L184 432 H1096 L1280 463', '#57dacd', 4)
   shape(c, 'M0 720 L59 560 L201 471 H1079 L1221 560 L1280 720Z', gradient(c, 460, 720, ['#555387', '#42436e', '#282a49', '#111a30']))
@@ -141,16 +139,19 @@ function garden(c: CanvasRenderingContext2D) {
   line(c, 'M58 560 H1222 M112 611 l101 14 168 -9 144 21 128 -21 108 20 130 -20 145 14 131 -19', '#dcf2b9', 3)
   shape(c, 'M52 618 L125 664 L179 644 L225 719 H153 L91 673 Z M1193 629 L1169 670 L1156 684 L1107 722 H1073 L1103 678 Z', '#92d8b0')
 }
+export function paintCourtBackground(c: CanvasRenderingContext2D, index: number) {
+  ;[sunset, neon, garden][index](c)
+}
 export function courtThumbnail(index: number) {
   const existing = caches.get(index)
   if (existing) return existing
   const layer = surface(1280, 720)
-  ;[sunset, neon, garden][index](layer.ctx)
+  paintCourtBackground(layer.ctx, index)
   const image = layer.canvas.toDataURL('image/jpeg', .94)
   caches.set(index, image)
   return image
 }
-export function paintCourtDetails(c: CanvasRenderingContext2D, index: number, t: number, point = false) {
+export function paintCourtDetails(c: CanvasRenderingContext2D, index: number, t: number, cheer = 0, crowdTime = t) {
   if (index === 0) {
     for (let i = 0; i < 9; i++) {
       const x = (i * 187 + t * (6 + i % 3)) % 1430 - 100
@@ -159,10 +160,7 @@ export function paintCourtDetails(c: CanvasRenderingContext2D, index: number, t:
       line(c, `M${x} ${y} q${width*.3} -4 ${width*.58} -1 t${width*.42} 0`, '#e9ffdf5a', 1.4)
     }
   } else if (index === 1) {
-    if (point) for (let i = 0; i < 21; i++) {
-      const x = i * 66
-      ellipse(c, x, 398 + Math.sin(i + t * 10) * 22, 12, 2.5, '#fad0fff0')
-    }
+    paintCrowdCheer(c, crowdTime, cheer)
   } else {
     c.save(); c.globalAlpha = .45
     clouds(c, (t * 13 + 162) % 1610 - 170, 390, .75, '#effff7', '#bbdfde')

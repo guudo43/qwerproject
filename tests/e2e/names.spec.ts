@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { skipOpening } from './skip-opening'
 import { mkdir } from 'node:fs/promises'
 import type { Game } from '../../src/core/Game'
 
@@ -36,6 +37,7 @@ test('names reset after each match while the finished result keeps its winner', 
   await expect(localNames[1]).toHaveValue(' 태오 & <팀> ')
   if (capture) await page.screenshot({ path: 'docs/screenshots/10-player-names-ko.png', animations: 'disabled' })
   await action(page, 'start').click()
+  await skipOpening(page)
   await expect(page.locator('.score-name')).toHaveText(['민지', '태오 & <팀>'])
   await winNextPoint(page, 1)
   const result = page.locator('.result-card h1')
@@ -64,6 +66,7 @@ test('names reset after each match while the finished result keeps its winner', 
   await expect(localNames[1]).toHaveCount(0)
   await localNames[0].fill('민지')
   await action(page, 'start').click()
+  await skipOpening(page)
   await winNextPoint(page, 0)
   await expect(result).toHaveText('민지 승리')
   await action(page, 'rematch').click()

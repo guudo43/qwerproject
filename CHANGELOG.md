@@ -15,3 +15,5 @@
 - Rebalanced the AI ladder and added deterministic input search for Master, including precise intercepts and shot placement.
 - Rebuilt the arcade menu around full-stage key art and carried each court’s backdrop and palette into setup, match HUD, pause, and results.
 - Kept the pause button mounted during live scoreboard updates so it retains focus and receives clicks through rally transitions.
+- Added three court openings with original audio, a retro versus reveal using each player's chosen nickname, and skippable transitions into the match countdown.
+- Animated Neon Arena spectators waving light sticks and added a held-ball, toss, contact, and follow-through serve sequence with the original ball launch.

@@ -1,4 +1,9 @@
 import { type Settings } from './Settings'
+import sunsetOpening from '../assets/sunset-bay-intro.mp3?inline'
+import neonOpening from '../assets/neon-arena-intro.mp3?inline'
+import gardenOpening from '../assets/sky-garden-intro.mp3?inline'
+
+const openingClips = [sunsetOpening, neonOpening, gardenOpening]
 
 type Voice = readonly [number, number, number, number, OscillatorType, number?]
 const tones: Record<string, readonly Voice[]> = {
@@ -13,7 +18,8 @@ const tones: Record<string, readonly Voice[]> = {
   feint: [[530, 257, .13, .17, 'sine']],
   dive: [[180, 57, .14, .24, 'triangle'], [340, 130, .096, .10, 'sine']],
   dash: [[280, 70, .14, .1, 'triangle']],
-  serve: [[285, 131, .13, .18, 'triangle']],
+  toss: [[210, 370, .11, .085, 'sine']],
+  serve: [[310, 122, .14, .23, 'triangle'], [730, 385, .064, .08, 'sine']],
   point: [[467, 493, .11, .15, 'triangle'], [702, 872, .15, .12, 'sine', .09]],
   start: [[294, 309, .11, .13, 'triangle'], [590, 760, .17, .12, 'sine', .09]],
   win: [[392, 410, .18, .15, 'triangle'], [587, 605, .21, .14, 'triangle', .13], [784, 800, .3, .17, 'triangle', .26]],
@@ -23,6 +29,8 @@ export class AudioManager {
   private ctx?: AudioContext
   private mix?: GainNode
   private noise?: AudioBuffer
+  private openingBuffers: Array<Promise<AudioBuffer | undefined>> = []
+  private opening?: GainNode
   private last = new Map<string, number>()
   constructor(private readonly settings: () => Settings) {}
   unlock() {
@@ -37,6 +45,11 @@ export class AudioManager {
       this.noise = this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate * .11), this.ctx.sampleRate)
       const channel = this.noise.getChannelData(0)
       for (let i = 0; i < channel.length; i++) channel[i] = Math.random() * 2 - 1
+      const ctx = this.ctx
+      this.openingBuffers = openingClips.map(clip => fetch(clip)
+        .then(response => response.arrayBuffer())
+        .then(bytes => ctx.decodeAudioData(bytes))
+        .catch(() => undefined))
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {})
   }
@@ -62,7 +75,7 @@ export class AudioManager {
       osc.connect(gain).connect(mix)
       osc.start(at); osc.stop(at + duration + .01)
     }
-    if (this.noise && ['smash','perfect','receive','dash','land','net','dive'].includes(key)) {
+    if (this.noise && ['smash','perfect','receive','dash','land','net','dive','serve'].includes(key)) {
       const source = ctx.createBufferSource()
       source.buffer = this.noise
       const filter = ctx.createBiquadFilter()
@@ -74,6 +87,31 @@ export class AudioManager {
       source.connect(filter).connect(gain).connect(mix)
       source.start(); source.stop(now + .1)
     }
+  }
+  beginOpening(arena: number, elapsed = 0) {
+    this.stopOpening()
+    const { ctx, mix } = this
+    if (!ctx || !mix) return
+    const bus = this.opening = ctx.createGain()
+    const start = ctx.currentTime - elapsed
+    bus.connect(mix)
+    this.sync()
+    void this.openingBuffers[arena]?.then(buffer => {
+      if (!buffer || this.opening !== bus) return
+      const offset = ctx.currentTime - start
+      if (offset >= buffer.duration) return
+      const source = ctx.createBufferSource()
+      source.buffer = buffer
+      source.connect(bus)
+      source.start(0, offset)
+    })
+  }
+  stopOpening() {
+    if (!this.ctx || !this.opening) return
+    const bus = this.opening
+    bus.gain.setTargetAtTime(0, this.ctx.currentTime, .015)
+    this.opening = undefined
+    window.setTimeout(() => bus.disconnect(), 100)
   }
   sync() {
     const s = this.settings()
