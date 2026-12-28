@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import { Match } from '../src/gameplay/Match'
+import { AIController } from '../src/gameplay/AIController'
+import { wins } from '../src/gameplay/Rules'
+import { predict } from '../src/physics/Trajectory'
+import { idle, physics } from '../src/physics/PhysicsConfig'
+import { World } from '../src/physics/World'
+
+describe('match and predicted opponent', () => {
+  it('applies deuce and target-relative caps', () => {
+    expect(wins(7, 6, 7)).toBe(false)
+    expect(wins(8, 6, 7)).toBe(true)
+    expect(wins(11, 10, 7)).toBe(true)
+    expect(wins(15, 14, 15)).toBe(false)
+    expect(wins(19, 18, 15)).toBe(true)
+  })
+  it('ends two sets and does not count a point twice', () => {
+    const match = new Match(5, true)
+    for (let point = 0; point < 10; point++) {
+      match.phase = 'rally'
+      match.world.launch(1140, 537, 0, 350)
+      match.step([idle, idle])
+      expect(match.events.filter(event => event.kind === 'point').length).toBe(1)
+      for (let n = 0; n < 110; n++) match.step([idle, idle])
+    }
+    expect(match.winner).toBe(0)
+    expect(match.sets).toEqual([2, 0])
+    expect(match.phase).toBe('finished')
+  })
+  it('matches the real rebound and landing when no player intervenes', () => {
+    const w = new World()
+    w.launch(140, 390, -410, -480)
+    const estimate = predict(w.ball)
+    for (let i = 0; i < 400 && w.floor === null; i++) {
+      w.players[0].x = 585
+      w.step([idle, idle])
+    }
+    expect(w.floor).toBe(0)
+    expect(w.ball.x).toBeCloseTo(estimate.landing!.x, 4)
+  })
+  it('runs 100 full matches with finite movement and difficulty separation', { timeout: 40000 }, () => {
+    let masterWins = 0, successfulAttacks = 0
+    for (let seed = 1; seed <= 100; seed++) {
+      const m = new Match(5)
+      const masterSide = seed % 2 === 0 ? 0 : 1
+      const a = new AIController(masterSide === 0 ? 'master' : 'easy', 0, seed * 1669)
+      const b = new AIController(masterSide === 1 ? 'master' : 'easy', 1, seed * 971)
+      for (let n = 0; n < 120 * 160 && m.phase !== 'finished'; n++) {
+        m.step([a.command(m), b.command(m)])
+        if (!Number.isFinite(m.world.ball.x + m.world.ball.y + m.world.ball.vx + m.world.ball.vy)) throw new Error('Non-finite state')
+        if (Math.hypot(m.world.ball.vx, m.world.ball.vy) > physics.maxBallSpeed + .01) throw new Error('Excess speed')
+      }
+      expect(m.phase).toBe('finished')
+      masterWins += Number(m.winner === masterSide)
+      successfulAttacks += m.smashes[masterSide]
+    }
+    expect(masterWins).toBeGreaterThan(70)
+    expect(successfulAttacks).toBeGreaterThan(20)
+  })
+})
