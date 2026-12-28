@@ -41,7 +41,7 @@ export class UI {
     root.innerHTML = `<main class="app-shell" data-screen="menu">
         <header class="topbar"><div class="brand"></div><div class="utilities"></div></header>
         <section class="stage"><div class="hero-art" aria-hidden="true"></div>
-          <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas><div class="hud"></div><div class="event-banner" aria-live="polite"></div><div class="touch-controls"></div></div>
+          <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas><div class="hud"></div><div class="event-banner" aria-live="polite"></div></div><div class="touch-controls"></div>
           <div class="panel"></div><div class="practice-bar"></div>
         </section><footer class="bottombar"></footer></main>`
     this.shell = root.querySelector<HTMLElement>('.app-shell')!
@@ -169,6 +169,7 @@ export class UI {
     document.documentElement.lang = settings.language
     this.shell.dataset.screen = screen
     this.shell.dataset.local = String(mode === 'local')
+    this.shell.dataset.practice = String(mode === 'practice')
     this.shell.style.setProperty('--touch-scale', String(settings.touchSize))
     this.shell.style.setProperty('--touch-opacity', String(settings.touchOpacity))
     this.root.querySelector('.brand')!.innerHTML = `<button class="brand-button" data-do="${screen === 'game' ? 'pause' : 'menu'}" aria-label="${screen === 'game' ? this.l('Pause match', '경기 일시 정지') : this.l('Main menu', '메인 메뉴')}"><span class="brand-mark">${icon('bolt', 18)}</span><b>RALLY <em>RUSH</em></b></button>`

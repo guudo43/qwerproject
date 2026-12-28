@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0
+- Implemented deterministic 120 Hz court physics, adaptive collision substeps, buffered jumps, receives, aerial attacks, perfect timing, feints, and diving.
+- Added one-player AI with four difficulty profiles, two-player local matches, selectable points, and best of three.
+- Created MOKI, BOLT, PIP, and BUMO and three selectable courts with original animated art.
+- Added a bilingual menu, customizable controls, local settings, practice drills, on-court trajectory, adjustable launcher, and action-based tutorial.
+- Added match presentation, synthesized effects, touch controls, developer tools, and automated physics, match, AI, and browser tests.

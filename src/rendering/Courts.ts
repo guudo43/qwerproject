@@ -5,7 +5,7 @@ export const courts = [
   { name: 'NEON ARENA', color: '#ca98ff', en: 'Night court', ko: '네온빛 실내 코트' },
   { name: 'SKY GARDEN', color: '#95efba', en: 'Cloud court', ko: '구름 위의 정원' },
 ] as const
-const caches = new Map<number, HTMLCanvasElement>()
+const caches = new Map<number, string>()
 const seeded = (n: number) => ((Math.sin(n * 127.1 + 311.7) * 43758.5453) % 1 + 1) % 1
 
 function clouds(c: CanvasRenderingContext2D, x: number, y: number, size: number, tint: string, shade: string) {
@@ -141,17 +141,16 @@ function garden(c: CanvasRenderingContext2D) {
   line(c, 'M58 560 H1222 M112 611 l101 14 168 -9 144 21 128 -21 108 20 130 -20 145 14 131 -19', '#dcf2b9', 3)
   shape(c, 'M52 618 L125 664 L179 644 L225 719 H153 L91 673 Z M1193 629 L1169 670 L1156 684 L1107 722 H1073 L1103 678 Z', '#92d8b0')
 }
-function staticCourt(index: number) {
-  let canvas = caches.get(index)
-  if (canvas) return canvas
+export function courtThumbnail(index: number) {
+  const existing = caches.get(index)
+  if (existing) return existing
   const layer = surface(1280, 720)
-  canvas = layer.canvas
   ;[sunset, neon, garden][index](layer.ctx)
-  caches.set(index, canvas)
-  return canvas
+  const image = layer.canvas.toDataURL('image/jpeg', .94)
+  caches.set(index, image)
+  return image
 }
-export function paintCourt(c: CanvasRenderingContext2D, index: number, t: number, point = false) {
-  c.drawImage(staticCourt(index), 0, 0)
+export function paintCourtDetails(c: CanvasRenderingContext2D, index: number, t: number, point = false) {
   if (index === 0) {
     for (let i = 0; i < 9; i++) {
       const x = (i * 187 + t * (6 + i % 3)) % 1430 - 100
@@ -171,7 +170,6 @@ export function paintCourt(c: CanvasRenderingContext2D, index: number, t: number
     c.restore()
   }
 }
-export function courtThumbnail(index: number) { return staticCourt(index).toDataURL('image/jpeg', .87) }
 
 export function paintNet(c: CanvasRenderingContext2D, t: number, venue: number) {
   const { center: x, netTop: y, floor } = FIELD

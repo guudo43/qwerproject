@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Match } from '../src/gameplay/Match'
-import { AIController } from '../src/gameplay/AIController'
+import { AIController, type Difficulty } from '../src/gameplay/AIController'
 import { wins } from '../src/gameplay/Rules'
 import { predict } from '../src/physics/Trajectory'
 import { idle, physics } from '../src/physics/PhysicsConfig'
@@ -38,23 +38,31 @@ describe('match and predicted opponent', () => {
     expect(w.floor).toBe(0)
     expect(w.ball.x).toBeCloseTo(estimate.landing!.x, 4)
   })
-  it('runs 100 full matches with finite movement and difficulty separation', { timeout: 40000 }, () => {
-    let masterWins = 0, successfulAttacks = 0
-    for (let seed = 1; seed <= 100; seed++) {
-      const m = new Match(5)
-      const masterSide = seed % 2 === 0 ? 0 : 1
-      const a = new AIController(masterSide === 0 ? 'master' : 'easy', 0, seed * 1669)
-      const b = new AIController(masterSide === 1 ? 'master' : 'easy', 1, seed * 971)
-      for (let n = 0; n < 120 * 160 && m.phase !== 'finished'; n++) {
-        m.step([a.command(m), b.command(m)])
-        if (!Number.isFinite(m.world.ball.x + m.world.ball.y + m.world.ball.vx + m.world.ball.vy)) throw new Error('Non-finite state')
-        if (Math.hypot(m.world.ball.vx, m.world.ball.vy) > physics.maxBallSpeed + .01) throw new Error('Excess speed')
+  const opponents: Array<[Difficulty, Difficulty, number, number]> = [
+    ['master', 'easy', 100, 71], ['normal', 'easy', 20, 12],
+    ['hard', 'normal', 20, 11], ['master', 'hard', 20, 12],
+  ]
+  for (const [stronger, weaker, runs, minimumWins] of opponents) {
+    it(`runs ${runs} full ${stronger}/${weaker} matches with finite movement and difficulty separation`, { timeout: 40000 }, () => {
+      let wins = 0, successfulAttacks = 0, perfectAttacks = 0
+      for (let seed = 1; seed <= runs; seed++) {
+        const m = new Match(5)
+        const favored = seed % 2 === 0 ? 0 : 1
+        const a = new AIController(favored === 0 ? stronger : weaker, 0, seed * 1669)
+        const b = new AIController(favored === 1 ? stronger : weaker, 1, seed * 971)
+        for (let n = 0; n < 120 * 360 && m.phase !== 'finished'; n++) {
+          m.step([a.command(m), b.command(m)])
+          if (!Number.isFinite(m.world.ball.x + m.world.ball.y + m.world.ball.vx + m.world.ball.vy)) throw new Error('Non-finite state')
+          if (Math.hypot(m.world.ball.vx, m.world.ball.vy) > physics.maxBallSpeed + .01) throw new Error('Excess speed')
+        }
+        expect(m.phase).toBe('finished')
+        wins += Number(m.winner === favored)
+        successfulAttacks += m.smashes[favored]
+        perfectAttacks += m.perfect[favored]
       }
-      expect(m.phase).toBe('finished')
-      masterWins += Number(m.winner === masterSide)
-      successfulAttacks += m.smashes[masterSide]
-    }
-    expect(masterWins).toBeGreaterThan(70)
-    expect(successfulAttacks).toBeGreaterThan(20)
-  })
+      expect(wins).toBeGreaterThan(minimumWins - 1)
+      expect(successfulAttacks).toBeGreaterThan(runs)
+      if (stronger === 'master') expect(perfectAttacks).toBeGreaterThan(10)
+    })
+  }
 })

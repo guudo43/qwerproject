@@ -6,7 +6,7 @@ import { type Match } from '../gameplay/Match'
 import { type AIController } from '../gameplay/AIController'
 import { type Settings } from '../core/Settings'
 import { Effects } from '../effects/Effects'
-import { paintCourt, paintNet } from './Courts'
+import { courtThumbnail, paintCourtDetails, paintNet } from './Courts'
 import { ellipse, gradient, line, shape, surface } from './Brush'
 import { paintAthlete } from './Athletes'
 
@@ -18,11 +18,12 @@ export class Renderer {
   private trailTick = 0
   private forecast?: Prediction
   private forecastTime = 0
+  private arena = -1
   private canvasWidth = 0
   private canvasHeight = 0
   private freezePose?: [ReturnType<typeof poseOf>, ReturnType<typeof poseOf>]
   constructor(private readonly canvas: HTMLCanvasElement) {
-    this.c = canvas.getContext('2d', { alpha: false })!
+    this.c = canvas.getContext('2d', { desynchronized: true })!
     const {ctx: c} = this.ball
     c.scale(2, 2); c.translate(27, 27)
     ellipse(c, 0, 0, 22, 22, gradient(c, -22, 22, ['#fffbe2','#ffe8a0','#e9ad64']), '#192a45', 2.65)
@@ -47,14 +48,19 @@ export class Renderer {
   draw(world: World, roster: [number, number], arena: number, alpha: number, dt: number, time: number, settings: Settings,
     match?: Match, showPath = false, debug = false, ai?: AIController, practice = false) {
     this.resize(settings.graphics)
+    if (this.arena !== arena) {
+      this.canvas.style.backgroundImage = `url(${courtThumbnail(arena)})`
+      this.arena = arena
+    }
     const c = this.c, fx = this.effects, b = world.ball
     c.setTransform(this.canvasWidth / 1280, 0, 0, this.canvasHeight / 720, 0, 0)
+    c.clearRect(0, 0, 1280, 720)
     c.save()
     if (fx.shake && settings.shake && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const amplitude = Math.min(3, fx.shake * 9.3) * (settings.shake === 1 ? .5 : 1)
       c.translate(Math.sin(time * 182) * amplitude, Math.cos(time * 173) * amplitude * .6)
     }
-    paintCourt(c, arena, time, match?.phase === 'point')
+    paintCourtDetails(c, arena, time, match?.phase === 'point')
     if (showPath || debug) {
       this.forecastTime -= dt
       if (!this.forecast || this.forecastTime <= 0) { this.forecast = predict(b, 3.25); this.forecastTime = .085 }
