@@ -306,7 +306,7 @@ export class Game {
           this.renderer.effects.reset()
           this.ui.shell.dataset.attract = 'true'
         }
-        this.renderer.draw(this.demo.world, [0,1], 0, alpha, dt, this.time, settings, this.demo)
+        this.renderer.draw(this.demo.world, [0,1], arena, alpha, dt, this.time, settings, this.demo)
       }
       return
     }

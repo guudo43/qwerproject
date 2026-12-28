@@ -1,9 +1,9 @@
 import { FIELD } from '../physics/PhysicsConfig'
 import { ellipse, gradient, line, shape, surface } from './Brush'
 export const courts = [
-  { name: 'SUNSET BAY', color: '#ffc985', en: 'Coastal court', ko: '노을이 지는 해변' },
-  { name: 'NEON ARENA', color: '#ca98ff', en: 'Night court', ko: '네온빛 실내 코트' },
-  { name: 'SKY GARDEN', color: '#95efba', en: 'Cloud court', ko: '구름 위의 정원' },
+  { theme: 'sunset', name: 'SUNSET BAY', en: 'Coastal court', ko: '노을이 지는 해변' },
+  { theme: 'neon', name: 'NEON ARENA', en: 'Night court', ko: '네온빛 실내 코트' },
+  { theme: 'garden', name: 'SKY GARDEN', en: 'Cloud court', ko: '구름 위의 정원' },
 ] as const
 const caches = new Map<number, string>()
 const seeded = (n: number) => ((Math.sin(n * 127.1 + 311.7) * 43758.5453) % 1 + 1) % 1

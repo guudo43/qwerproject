@@ -13,3 +13,5 @@
 - Clear entered names when a match ends while preserving that match’s winner label in the results.
 - Added a short score pulse and court ripple, and restyled the point callout as two lines of borderless text.
 - Rebalanced the AI ladder and added deterministic input search for Master, including precise intercepts and shot placement.
+- Rebuilt the arcade menu around full-stage key art and carried each court’s backdrop and palette into setup, match HUD, pause, and results.
+- Kept the pause button mounted during live scoreboard updates so it retains focus and receives clicks through rally transitions.

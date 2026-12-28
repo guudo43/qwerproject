@@ -55,3 +55,9 @@ Playwright의 개별 포인터 해제 검사는 여러 브라우저 접점 중 �
 | 새 보통 대 새 쉬움 | 30 / 30 | 210–11 |
 
 새 쉬움은 기존 쉬움과의 30경기에서 4승으로 시작 난이도를 낮췄습니다. 위 수치는 AI끼리의 시뮬레이션 결과입니다. 자동 테스트는 마스터의 가상 입력 탐색이 실제 공과 선수 상태를 직접 변경하지 않는지, 실제 브라우저 경기에서 서브를 받아내는지도 확인합니다.
+
+## 코트 테마 UI
+
+세 코트를 차례로 선택해 기존 배경 그림, 시작 버튼, 경기 점수판, 일시 정지 버튼과 메인 메뉴가 선택한 테마를 사용하는지 Chromium과 WebKit에서 검사했습니다. 320 × 700부터 1920 × 1080까지 다섯 크기에서 한글 메인 메뉴 버튼의 표시 영역을 확인했습니다. 최종 Windows ZIP은 클라우드의 오프라인 Chromium에서 압축을 푼 HTML로 AI, 2인 키보드 대전과 연습을 실행했습니다.
+
+[메인](screenshots/01-main.png) · [Sunset Bay](screenshots/venue-sunset.jpg) · [Neon Arena](screenshots/venue-neon.jpg) · [Sky Garden](screenshots/venue-garden.jpg) · [세로 화면](screenshots/venue-mobile-ko.jpg)

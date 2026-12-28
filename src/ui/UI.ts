@@ -32,13 +32,16 @@ const primary = (action: string, title: string, mark = 'chevron') => `<button ty
 export class UI {
   readonly canvas: HTMLCanvasElement
   readonly shell: HTMLElement
+  private readonly stage: HTMLElement
   private readonly panel: HTMLElement
   private readonly hud: HTMLElement
+  private readonly scoreboard: HTMLElement
+  private readonly pauseButton: HTMLButtonElement
   private readonly overlay: HTMLElement
   private readonly utilities: HTMLElement
   private readonly help: HTMLElement
   private readonly portraits = athletes.map((_, index) => portrait(index))
-  private thumbs?: string[]
+  private paintedArena = -1
   private lastHud = ''
   private lastBanner = ''
   private lastHelp = ''
@@ -46,14 +49,19 @@ export class UI {
   constructor(readonly root: HTMLElement, private readonly state: UIState) {
     root.innerHTML = `<main class="app-shell" data-screen="menu">
         <header class="topbar"><div class="brand"></div><div class="utilities"></div></header>
-        <section class="stage"><div class="hero-art" aria-hidden="true"></div>
-          <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas><div class="hud"></div><div class="event-banner" aria-live="polite" aria-atomic="true"></div></div><div class="touch-controls"></div>
+        <section class="stage"><div class="venue-art" aria-hidden="true"></div><div class="hero-art" aria-hidden="true"></div>
+          <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas>
+            <div class="hud" hidden><div class="scoreboard"></div><button class="utility pause-button" type="button" data-do="pause">${icon('pause', 19)}</button></div>
+            <div class="event-banner" aria-live="polite" aria-atomic="true"></div></div><div class="touch-controls"></div>
           <div class="panel"></div><div class="practice-bar"></div>
         </section><footer class="bottombar"></footer></main>`
     this.shell = root.querySelector<HTMLElement>('.app-shell')!
+    this.stage = root.querySelector<HTMLElement>('.stage')!
     this.canvas = root.querySelector<HTMLCanvasElement>('.court')!
     this.panel = root.querySelector<HTMLElement>('.panel')!
     this.hud = root.querySelector<HTMLElement>('.hud')!
+    this.scoreboard = root.querySelector<HTMLElement>('.scoreboard')!
+    this.pauseButton = root.querySelector<HTMLButtonElement>('.pause-button')!
     this.overlay = root.querySelector<HTMLElement>('.event-banner')!
     this.utilities = root.querySelector<HTMLElement>('.utilities')!
     this.help = root.querySelector<HTMLElement>('.bottombar')!
@@ -82,17 +90,17 @@ export class UI {
   private title(title: string) {
     return `<button class="back-link" data-do="back">${icon('back', 18)}${this.l('BACK', '뒤로')}</button><h1 class="view-title">${title}</h1>`
   }
-  private menuButton(action: string, title: string, sub: string, mark: string, featured = false) {
-    return `<button class="menu-button ${featured ? 'featured' : ''}" data-do="${action}"><span class="mode-icon">${icon(mark, 22)}</span><span class="menu-text"><strong>${title}</strong><small>${sub}</small></span><span class="arrow">${icon('chevron', 18)}</span></button>`
+  private menuButton(action: string, title: string, mark: string, featured = false) {
+    return `<button class="menu-button${featured ? ' featured' : ''}" data-do="${action}"><span class="mode-icon">${icon(mark, 22)}</span><span class="menu-text"><strong>${title}</strong></span><span class="arrow">${icon(featured ? 'play' : 'chevron', 18)}</span></button>`
   }
   private menu() {
     return `<section class="menu-content"><div class="menu-category"><span></span>${this.l('ARCADE VOLLEYBALL', '아케이드 배구')}</div>
       <h1 class="wordmark" aria-label="RALLY RUSH"><span>RALLY</span><span>RUSH<span class="wordmark-bolt">${icon('bolt', 57)}</span></span></h1>
       <nav class="menu-stack" aria-label="${this.l('Main menu', '메인 메뉴')}">
-      ${this.menuButton('ai', this.from(modes.ai), this.l('Take on the CPU', '컴퓨터와 한 판'), 'ai', true)}
-      ${this.menuButton('local', this.from(modes.local), this.l('Two players, one court', '한 코트에서 두 명이 대전'), 'local')}
-      ${this.menuButton('practice', this.from(modes.practice), this.l('Train your timing', '리시브와 공격 연습'), 'practice')}
-      ${this.menuButton('settings', this.l('SETTINGS', '설정'), this.l('Audio, controls & more', '오디오와 조작 설정'), 'settings')}
+      ${this.menuButton('ai', this.from(modes.ai), 'ai', true)}
+      ${this.menuButton('local', this.from(modes.local), 'local')}
+      ${this.menuButton('practice', this.from(modes.practice), 'practice')}
+      ${this.menuButton('settings', this.l('SETTINGS', '설정'), 'settings')}
       </nav></section>`
   }
   private mode() {
@@ -121,9 +129,8 @@ export class UI {
       <div class="screen-actions">${primary('arenas', this.l('CHOOSE COURT', '코트 선택'))}</div></section>`
   }
   private arenas() {
-    this.thumbs ??= courts.map((_, index) => courtThumbnail(index))
     return `<section class="screen-content wide">${this.title(this.l('CHOOSE COURT', '코트 선택'))}<div class="arena-grid">
-      ${courts.map((court, i) => `<button class="choice arena ${this.state.arena === i ? 'selected' : ''}" style="--accent:${court.color}" data-do="arena:${i}" aria-pressed="${this.state.arena === i}"><img src="${this.thumbs![i]}" alt="" /><strong>${court.name}</strong><small>${this.l(court.en, court.ko)}</small></button>`).join('')}
+      ${courts.map((court, i) => `<button class="choice arena ${this.state.arena === i ? 'selected' : ''}" data-venue="${court.theme}" data-do="arena:${i}" aria-pressed="${this.state.arena === i}"><img src="${courtThumbnail(i)}" alt="" /><span class="arena-copy"><strong>${court.name}</strong><small>${this.l(court.en, court.ko)}</small></span></button>`).join('')}
       </div>${this.playerNames()}<div class="screen-actions">${primary('start', this.state.mode === 'practice' ? this.l('START PRACTICE', '연습 시작') : this.l('START MATCH', '경기 시작'), 'play')}</div></section>`
   }
   private practice() {
@@ -172,7 +179,7 @@ export class UI {
       [this.l('Dive saves', '다이빙 리시브'), `${m.saves[0]} / ${m.saves[1]}`],
     ]
     return `<section class="result-card"><div class="result-left"><span class="section-label">${courts[this.state.arena].name}</span><h1><bdi>${name}</bdi> ${this.l('wins', '승리')}</h1>
-      <div class="final-score"><b>${m.score[0]}</b><i>:</i><b>${m.score[1]}</b></div>${m.bestOfThree ? `<p class="set-result">${this.l('SETS', '세트')} ${m.sets.join(' : ')}</p>` : ''}
+      <div class="final-score"><b class="${winner === 0 ? 'winning-score' : ''}">${m.score[0]}</b><i>:</i><b class="${winner === 1 ? 'winning-score' : ''}">${m.score[1]}</b></div>${m.bestOfThree ? `<p class="set-result">${this.l('SETS', '세트')} ${m.sets.join(' : ')}</p>` : ''}
       <dl>${values.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></div>
       <div class="result-actions">${primary('rematch', this.l('REMATCH', '재경기'), 'rotate')}
       <button class="secondary" data-do="result-characters">${this.l('CHANGE ATHLETES', '선수 변경')}</button>
@@ -198,8 +205,13 @@ export class UI {
     </div></details><span class="lesson" role="status"></span></div>`
   }
   layout() {
-    const {screen, settings, mode} = this.state
+    const {screen, settings, mode, arena} = this.state
     document.documentElement.lang = settings.language
+    if (this.paintedArena !== arena) {
+      this.shell.dataset.venue = courts[arena].theme
+      this.stage.style.setProperty('--venue-art', `url("${courtThumbnail(arena)}")`)
+      this.paintedArena = arena
+    }
     this.shell.dataset.screen = screen
     this.shell.dataset.local = String(mode === 'local')
     this.shell.dataset.practice = String(mode === 'practice')
@@ -213,6 +225,9 @@ export class UI {
     }
     this.panel.innerHTML = content[screen]()
     this.panel.hidden = screen === 'game'
+    this.hud.hidden = screen !== 'game' && screen !== 'paused' && screen !== 'result'
+    this.pauseButton.hidden = screen !== 'game'
+    this.pauseButton.setAttribute('aria-label', this.l('Pause','일시 정지'))
     this.root.querySelector('.touch-controls')!.innerHTML = screen === 'game' && mode !== 'local' ?
       `<div>${this.touchButton('left','←')}${this.touchButton('right','→')}</div><div>${this.touchButton('low','↓')}${this.touchButton('jump','↑')}${this.touchButton('attack','⚡')}</div>` : ''
     this.root.querySelector('.practice-bar')!.innerHTML = screen === 'game' && mode === 'practice' ? this.practiceBar() : ''
@@ -244,12 +259,7 @@ export class UI {
   }
   paintHud() {
     const { screen, match: m, training, mode } = this.state
-    const showing = screen === 'game' || screen === 'paused' || screen === 'result'
-    if (!showing || (!m && !training)) {
-      if (this.hud.childElementCount) this.hud.replaceChildren()
-      if (this.overlay.childElementCount) this.overlay.replaceChildren()
-      return
-    }
+    if (this.hud.hidden || (!m && !training)) return
     const score = m?.score ?? [training!.count, 0]
     let status = courts[this.state.arena].name as string
     if (!m) status = this.from(drillNames[this.state.drill]).toUpperCase()
@@ -268,7 +278,7 @@ export class UI {
         const earnedPoint = screen === 'game' && m?.phase === 'point' && m.pointBy === side
         return `<div class="score-side side-${side}${earnedPoint ? ' earned-point' : ''}"><img src="${this.portraits[a]}" alt="${athletes[a].name}" /><bdi class="score-name" title="${name}">${name}</bdi><strong>${score[side]}</strong></div>`
       }
-      this.hud.innerHTML = `<div class="scoreboard">${player(0)}<div class="score-mid">${status}</div>${m ? player(1) : ""}</div><button class="utility pause-button" data-do="pause" aria-label="${this.l('Pause','일시 정지')}">${icon('pause', 19)}</button>`
+      this.scoreboard.innerHTML = `${player(0)}<div class="score-mid">${status}</div>${m ? player(1) : ''}`
       this.lastHud = hudKey
     }
     let banner = ''

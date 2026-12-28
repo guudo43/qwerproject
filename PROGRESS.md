@@ -42,3 +42,11 @@ Replaced the bordered point label with two lines of clear text. The scoring side
 ## AI difficulty ladder
 
 Rebalanced receive error, reactions, and attack frequency from Easy through Master. Master now searches bounded movement, jump, dive, and swing inputs in a scratch World and ranks shots by projected coverage. The live match only receives ordinary player commands. In seeded first-to-seven comparisons, Master went 30–0 against the previous Master (210–5 in points) and 30–0 against Hard (210–0). Full comparison results are in `docs/QA.md`. Verified the production build, 20 unit tests, 28 browser tests with two expected CDP skips, and offline execution from the rebuilt Windows ZIP.
+
+## Court-themed arcade UI
+
+Recomposed the main menu around the original full-stage artwork and gave each venue a distinct palette drawn from its court. Court selection now updates the background and accents used in setup, settings, the scoreboard, pause, and results. The court selector uses image-led cards on wide screens and compact horizontal cards on phones. Adjusted the key-art crop after visual review so the ball remains visible in the Korean portrait menu. Match physics and AI parameters were unchanged.
+
+During QA, a WebKit pause click coincided with a change to the score display and was lost when the HUD markup was rebuilt. The pause control now stays mounted during scoreboard updates. The venue browser test covers retained focus and successful pause after a live HUD update.
+
+Production build, 20 unit tests, and 31 browser tests passed. The two expected skips were the mobile Chromium CDP test in the desktop Chromium and WebKit projects. Updated the visual captures and verified the extracted Windows ZIP in offline Chromium. Real Windows hardware and a physical iPad were unavailable.
