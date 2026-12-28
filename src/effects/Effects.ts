@@ -42,7 +42,7 @@ export class Effects {
   ring(x: number, y: number, radius: number, life: number, color: string, floor = false) {
     Object.assign(this.rings[this.ringCursor++ % this.rings.length], { x, y, age: 0, life, radius, color, floor })
   }
-  onEvent(e: MatchEvent, intensity: number, angle: number, allowFreeze: boolean) {
+  onEvent(e: MatchEvent, intensity: number, angle: number, allowMotion: boolean) {
     const { kind, x, y, dx, dy } = 'dx' in e ? e : { ...e, dx: 0, dy: 0 }
     const full = intensity === 2
     const perfect = kind === 'perfect'
@@ -54,7 +54,7 @@ export class Effects {
       if (perfect) {
         this.title = .78; this.flash = .17
         this.eventX = x; this.eventY = y
-        if (allowFreeze) { this.freeze = .043; this.fx = x; this.fy = y; this.fa = angle }
+        if (allowMotion) { this.freeze = .043; this.fx = x; this.fy = y; this.fa = angle }
       }
       if (intensity) {
         this.ring(x, y, perfect ? 106 : 65, perfect ? .43 : .25, perfect ? '#fff5a5' : '#86f8ed')
@@ -71,9 +71,14 @@ export class Effects {
       if (intensity) this.burst(x, y, 5, '#ffe7b9', 95)
     } else if (kind === 'land' || kind === 'dash') {
       if (intensity) this.burst(x, y - 5, kind === 'dash' ? 12 : 7, '#ffe5b5', 125, -Math.PI / 2)
-    } else if (kind === 'point' || kind === 'floor') {
+    } else if (kind === 'point') {
+      if (intensity && allowMotion) {
+        this.ring(x, y, full ? 116 : 88, .56, '#e1ebff', true)
+        this.burst(x, y - 4, full ? 16 : 8, '#dce9ff', 140, -Math.PI / 2)
+      }
+    } else if (kind === 'floor') {
       if (intensity) {
-        this.ring(x, FIELD.floor, 78, .36, '#ffe6a7', true)
+        this.ring(x, y, 78, .36, '#ffe6a7', true)
         this.burst(x, y - 4, 14, '#ffe6a7', 102, -Math.PI / 2)
       }
     } else if (kind === 'end' && intensity) {
@@ -108,7 +113,8 @@ export class Effects {
       c.globalAlpha = (1 - t) * .95
       c.strokeStyle = r.color; c.lineWidth = 4 * (1 - t) + .8
       c.beginPath()
-      c.ellipse(r.x, r.y, 9 + r.radius * t, r.floor ? 3 + r.radius * t * .18 : 9 + r.radius * t, 0, 0, Math.PI * 2)
+      const spread = r.radius * (r.floor ? t * (2 - t) : t)
+      c.ellipse(r.x, r.y, 9 + spread, r.floor ? 3 + spread * .18 : 9 + spread, 0, 0, Math.PI * 2)
       c.stroke()
     }
     for (const p of this.particles) {

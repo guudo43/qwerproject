@@ -11,3 +11,4 @@
 - Switched the interface to light surfaces and a single blue accent, and simplified the net artwork.
 - Applied a restrained dark palette and put both players’ rosters on the same selection screen.
 - Clear entered names when a match ends while preserving that match’s winner label in the results.
+- Added a short score pulse and court ripple, and restyled the point callout as two lines of borderless text.

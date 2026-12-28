@@ -34,3 +34,7 @@ Added optional names below court selection, saved on the current browser, with l
 ## Dark mode, shared player selection, and nickname reset
 
 Applied a neutral dark palette with the existing blue focus and action color. Both player rosters now appear side by side with separate selections and selected-character labels. Finishing a match clears saved input names while its result still uses the names captured at kickoff. Verified the layout at 320 × 700, 844 × 390, and 1366 × 768, plus nickname reset for rematch and after reloading. Build and all 19 unit tests passed. Playwright passed 25 tests with two expected CDP skips, and the rebuilt Windows ZIP passed its offline playtest.
+
+## Scoring feedback polish
+
+Replaced the bordered point label with two lines of clear text. The scoring side flashes briefly in blue, its number grows once, and a short ring spreads from the ball's landing spot. The callout fades out in 0.78 seconds. A floor hit and its point event now produce one impact effect in a match. Reduced motion keeps the text visible and disables the new scoring motion. Verified the Korean point screenshot, 19 unit tests, 28 browser tests with two expected CDP-only skips, and offline execution from the rebuilt Windows ZIP.

@@ -41,7 +41,7 @@ export class UI {
     root.innerHTML = `<main class="app-shell" data-screen="menu">
         <header class="topbar"><div class="brand"></div><div class="utilities"></div></header>
         <section class="stage"><div class="hero-art" aria-hidden="true"></div>
-          <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas><div class="hud"></div><div class="event-banner" aria-live="polite"></div></div><div class="touch-controls"></div>
+          <div class="field"><canvas class="court" width="1280" height="720" aria-label="RALLY RUSH court"></canvas><div class="hud"></div><div class="event-banner" aria-live="polite" aria-atomic="true"></div></div><div class="touch-controls"></div>
           <div class="panel"></div><div class="practice-bar"></div>
         </section><footer class="bottombar"></footer></main>`
     this.shell = root.querySelector<HTMLElement>('.app-shell')!
@@ -259,24 +259,30 @@ export class UI {
       const player = (side: 0 | 1) => {
         const a = this.state.characters[side]
         const name = escapeHTML(this.matchPlayerName(side))
-        return `<div class="score-side side-${side}"><img src="${this.portraits[a]}" alt="${athletes[a].name}" /><bdi class="score-name" title="${name}">${name}</bdi><strong class="${m?.phase === 'point' && m.pointBy === side ? 'surge' : ''}">${score[side]}</strong></div>`
+        const earnedPoint = screen === 'game' && m?.phase === 'point' && m.pointBy === side
+        return `<div class="score-side side-${side}${earnedPoint ? ' earned-point' : ''}"><img src="${this.portraits[a]}" alt="${athletes[a].name}" /><bdi class="score-name" title="${name}">${name}</bdi><strong>${score[side]}</strong></div>`
       }
       this.hud.innerHTML = `<div class="scoreboard">${player(0)}<div class="score-mid">${status}</div>${m ? player(1) : ""}</div><button class="utility pause-button" data-do="pause" aria-label="${this.l('Pause','일시 정지')}">${icon('pause', 19)}</button>`
       this.lastHud = hudKey
     }
-    let text = ''
+    let banner = ''
     if (m && screen === 'game') {
-      if (m.phase === 'countdown') text = String(Math.max(1, Math.ceil(m.time)))
-      else if (m.phase === 'point' && m.pointBy !== null) text = this.l('POINT','득점') + ' / ' + this.matchPlayerName(m.pointBy)
-      else if (m.phase === 'serve' && (m.server === 0 || mode === 'local')) {
+      if (m.phase === 'countdown') {
+        banner = `<span class="countdown">${Math.max(1, Math.ceil(m.time))}</span>`
+      } else if (m.phase === 'point' && m.pointBy !== null) {
+        const name = escapeHTML(this.matchPlayerName(m.pointBy))
+        banner = `<div class="point-callout"><span class="point-label">${this.l('POINT', '득점')}</span>
+          <bdi class="point-name">${name}</bdi></div>`
+      } else if (m.phase === 'serve' && (m.server === 0 || mode === 'local')) {
         const key = keyName(this.state.settings.keys[m.server].attack)
-        text = matchMedia('(pointer: coarse)').matches && mode !== 'local' ? this.l('TAP ATTACK TO SERVE','공격 버튼으로 서브') :
+        const text = matchMedia('(pointer: coarse)').matches && mode !== 'local' ? this.l('TAP ATTACK TO SERVE','공격 버튼으로 서브') :
           this.l('PRESS ' + key + ' TO SERVE', key + ' 키로 서브')
+        banner = `<span class="event-message">${escapeHTML(text)}</span>`
       }
     }
-    if (this.lastBanner !== text) {
-      this.overlay.innerHTML = text ? `<span class="${/^\d$/.test(text) ? 'countdown' : ''}">${escapeHTML(text)}</span>` : ''
-      this.lastBanner = text
+    if (this.lastBanner !== banner) {
+      this.overlay.innerHTML = banner
+      this.lastBanner = banner
     }
     if (training && (training.stage !== this.lastPracticeCount || this.lastHelp !== String(training.tutorial))) {
       const current = lesson[training.stage]

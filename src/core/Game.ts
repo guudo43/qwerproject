@@ -262,6 +262,8 @@ export class Game {
     }
   }
   private react(event: MatchEvent) {
+    // A match floor contact is followed by a point event for the same impact.
+    if (event.kind === 'floor' && this.state.match) return
     const { settings } = this.state
     this.renderer.effects.onEvent(event, settings.particles, this.state.match?.world.ball.angle ?? this.state.training?.world.ball.angle ?? 0, !this.reduced.matches)
     const sound = event.kind === 'end' ? event.side === 0 || this.state.mode === 'local' ? 'win' : 'lose' : event.kind
