@@ -88,7 +88,7 @@ export class Renderer {
     if (dust) this.trailTick = .055
     const visiblePlayers = match?.phase === 'finished' ? [] : practice ? world.players.slice(0, 1) : world.players
     const poses: [ReturnType<typeof poseOf>, ReturnType<typeof poseOf>] = [poseOf(world.players[0], b, alpha, time, 'neutral'), poseOf(world.players[1], b, alpha, time, 'neutral')]
-    const serve = match && poseServe(match, poses[match.server], alpha)
+    const serve = match && poseServe(match, poses[match.server], alpha, roster[match.server])
     if (fx.freeze && !this.freezePose) {
       this.freezePose = [poseOf(world.players[0], b, 1, time, 'neutral'), poseOf(world.players[1], b, 1, time, 'neutral')]
     } else if (!fx.freeze) this.freezePose = undefined

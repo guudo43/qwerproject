@@ -92,6 +92,12 @@ const limbColors = [
   ['#207f82', '#61d6bd', '#b7f7d9'], ['#c3533e', '#fb923d', '#ffe1a4'],
   ['#7567b7', '#bd9ce5', '#f0ddff'], ['#c89163', '#ebbc83', '#fff1c3'],
 ]
+export const serveRigs = [
+  { shoulder: [25, -23], grip: [63, -28] },
+  { shoulder: [22, -41], grip: [40, -65] },
+  { shoulder: [19, -17], grip: [60, -25] },
+  { shoulder: [24, -20], grip: [63, -28] },
+] as const
 export interface AthletePose { x: number; y: number; face: number; stretch: number; squash: number; tilt: number; stride: number; arm: number; airborne: boolean; charge: number; mood: Expression; look: number; size?: number; serveHand?: readonly [number, number] }
 export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: AthletePose) {
   const { x, y, face, stretch, squash, tilt, stride, arm, airborne, charge, mood, look, size = 1, serveHand } = pose
@@ -110,6 +116,17 @@ export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: A
   }
   foot(-21 + stride, -1 - (airborne ? 8 : Math.max(0, stride * .25)), stride * .019)
   foot(15 - stride, -1 - (airborne ? 3 : Math.max(0, -stride * .25)), -stride * .017)
+  const serveArm = () => {
+    if (!serveHand) return
+    const [handX, handY] = serveHand
+    const [shoulderX, shoulderY] = serveRigs[index].shoulder
+    const reach = Math.max(0, shoulderY - handY - 16)
+    const elbowX = index === 1 ? (handX + 21) / 2 + 10 : Math.max(shoulderX + 14, handX + 5) + reach * .72
+    const elbowY = index === 1 ? (handY - 40) / 2 + 10 : Math.max(handY, shoulderY + 7)
+    const path = `M${shoulderX} ${shoulderY} Q${elbowX} ${elbowY} ${handX} ${handY}`
+    line(c, path, edge, 17)
+    line(c, path, base, 12)
+  }
   if (!serveHand) {
     c.save()
     c.translate(27, -42)
@@ -117,6 +134,7 @@ export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: A
     shape(c, 'M-5 -9 Q7 -16 23 -10 Q35 -4 27 5 Q20 11 5 10 Q-5 6 -5 -9 Z', gradient(c, -14, 10, [light, base, dark]), edge, 2.5)
     c.restore()
   }
+  if (serveHand && index !== 1) serveArm()
   c.drawImage(body(index, mood, look, size >= 3 ? 5 : 2), -58, -100, 112, 115)
   c.save()
   c.translate(-27, -27)
@@ -133,12 +151,8 @@ export function paintAthlete(c: CanvasRenderingContext2D, index: number, pose: A
   }
   c.restore()
   if (serveHand) {
+    if (index === 1) serveArm()
     const [handX, handY] = serveHand
-    const elbowX = (handX + 21) / 2 + 10
-    const elbowY = (handY - 40) / 2 + 10
-    const armPath = `M22 -41 Q${elbowX} ${elbowY} ${handX} ${handY}`
-    line(c, armPath, edge, 17)
-    line(c, armPath, base, 12)
     ellipse(c, handX, handY, 11, 9, gradient(c, handY - 9, handY + 9, [light, base, dark]), edge, 2.3)
   }
   c.restore()

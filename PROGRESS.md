@@ -58,3 +58,9 @@ Added a 4.15-second match introduction for the initial AI and local match. The v
 Neon Arena's score reaction is clipped to the stands and uses animated spectator arms. Serves now have a 0.35-second toss and contact lead-in. The 391 px launch height, horizontal speed of 465 px/s, vertical speed of −700 px/s, spin and collision behavior are preserved. Tests compare both mirrored serves against the former trajectory for 95 fixed steps. Reviewed the venue shots, landscape and portrait matchups, and four serve frames. Physical Windows hardware and iPad were unavailable.
 
 Final verification passed the production build, 22 unit tests, 37 browser tests with two expected CDP-only skips, and one offline Chromium playtest of the extracted Windows ZIP. The package plays the same introduction and includes all three sound clips inline.
+
+## Serve arm placement
+
+Adjusted Moki, Pip, and Bumo's shoulders, grips, and arm layering to keep the held ball beside the torso. Bolt keeps the original serving pose. Reviewed all four athletes holding, tossing, hitting, and following through from both sides. The serve regression now checks each visual grip, the visual contact point, and the original deterministic launch and flight.
+
+The production build, all 22 unit tests, and 37 browser tests passed. The two CDP-only skips were expected in desktop Chromium and WebKit. The refreshed Windows ZIP passed its offline Chromium playtest.
