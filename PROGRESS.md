@@ -18,3 +18,7 @@ The interrupted working tree, including screenshots and tests, was committed as 
 - Moved the static background onto the court container, cached stationary net sprites, and redraw the paused court only when its viewport size changes. Gameplay coordinates and time step were preserved.
 - Production build and Vitest succeeded. The production smoke test measured 60 FPS on desktop Chromium and 22 FPS on headless WebKit with an emulated tablet, with clean browser consoles. A physical iPad was unavailable. See `docs/QA.md` for the profiling findings.
 - Final cloned-worktree checks passed: production build, Vitest 19/19, Playwright 16 passed with two expected CDP-only skips. Refreshed the visual QA captures. The production build is in `/workspace/qwerproject/dist`.
+
+## Windows playtest package
+
+Generated `playtest/RALLY-RUSH-Windows-Playtest.zip` from the production build. The archive contains one self-contained HTML file, a Windows quick-start guide, and font licenses. `npm run build:playtest` regenerates the contents. Tested the extracted HTML in offline headless Chromium on the Cloud Linux host, including AI, two-player keyboard movement, practice, pause, and settings persistence. The test detected no HTTP requests or console errors. Windows hardware was unavailable.
