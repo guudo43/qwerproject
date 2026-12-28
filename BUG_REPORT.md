@@ -10,3 +10,6 @@
 | Medium | Advancing a tutorial immediately reset the world and discarded the triggering gameplay event. Launcher input fields could show the previous drill's values. | Briefly keep the successful action on screen and refresh the launcher values as the next lesson loads. |
 | High | The practice launcher toolbar overlapped movement and aim on the 844 × 390 touch layout. | Reserved stage height for practice tools and positioned touch groups at the safe-area edges of the viewport. |
 | Low | WebKit logged an unsupported viewport metadata argument. | Removed the argument and kept viewport sizing in CSS. |
+| Medium | Turning off the tutorial left its active launcher preset in place for the selected drill. | Save the configured launch on tutorial entry and restore it on exit. Full tutorial coverage and a custom-launch regression test pass. |
+| Open | Headless tablet WebKit misses the 60 FPS target. | The latest production smoke measured 22 FPS. Isolating the visible Canvas improved the diagnostic run to roughly 58 FPS while the simulation still ran. Physical iPad performance remains unmeasured. |
+| Low | A point banner could remain behind the result or pause panel after a screen transition. | Reset the banner DOM with the rest of the screen, and remove the ball shadow from the finished-match frame. |

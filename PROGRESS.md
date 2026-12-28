@@ -8,3 +8,13 @@ Phase 2–3. Implemented timed/manual serves, point lock, deuce, set progression
 Phase 4–6. Painted four distinct Canvas athletes and three layered, cached venues. Generated an original menu illustration. Connected bilingual menu, roster, venues, settings, match, results and practice. Added hit effects, audio synthesis and independent touch contacts.
 
 Phase 7–8 in progress. Production TypeScript/Vite build succeeded. Initial Chromium run showed menu, local and AI flow, settings persistence, result, and court aspect-ratio coverage working. Visual review identified overlapping winner sprites and a clipped key-art ball. Browser tests revealed focus handling on the practice checkbox. Fixed both product issues and rerunning validation. Real-device iPad access is unavailable in this workspace.
+
+## Resume checkpoint
+
+The interrupted working tree, including screenshots and tests, was committed as `88a7508` in `/workspace/rally-rush`. A local Git clone at `/workspace/qwerproject` contains all four pre-resume commits and uses the original folder as its origin. Continued development is in the clone.
+
+- Fixed launcher state restoration after exiting the tutorial and verified all six stages with real physics inputs.
+- Added regression coverage for a stalled ball on the net and invalid settings storage.
+- Moved the static background onto the court container, cached stationary net sprites, and redraw the paused court only when its viewport size changes. Gameplay coordinates and time step were preserved.
+- Production build and Vitest succeeded. The production smoke test measured 60 FPS on desktop Chromium and 22 FPS on headless WebKit with an emulated tablet, with clean browser consoles. A physical iPad was unavailable. See `docs/QA.md` for the profiling findings.
+- Final cloned-worktree checks passed: production build, Vitest 19/19, Playwright 16 passed with two expected CDP-only skips. Refreshed the visual QA captures. The production build is in `/workspace/qwerproject/dist`.

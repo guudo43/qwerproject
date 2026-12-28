@@ -45,6 +45,11 @@ test('settings validate duplicate keys, persist and restore', async ({ page }) =
   await action(page, 'defaults').click()
   await expect(page.locator('[data-setting="target"]')).toHaveValue('7')
   await expect(action(page, 'bind:0:jump')).toHaveText('W')
+  await page.evaluate(() => localStorage.setItem('rally-rush.settings.v1', '{incomplete'))
+  await page.reload()
+  await action(page, 'settings').click()
+  await expect(page.locator('[data-setting="target"]')).toHaveValue('7')
+  await expect(action(page, 'bind:0:jump')).toHaveText('W')
 })
 
 test('AI mode, selection, live court, repeat pause and background recovery', async ({ page }, testInfo) => {
@@ -97,6 +102,7 @@ test('local match ends through real physics and can rematch or change selections
   await page.keyboard.up('KeyD')
   expect(await forceClockSteps(page, 120 * 150)).toBe('finished')
   await expect(page.locator('.result-card h1')).toContainText('WINS')
+  await expect(page.locator('.event-banner')).toBeEmpty()
   await expect(page.locator('.result-card dl')).toContainText('Perfect smashes')
   await action(page, 'result-arenas').click()
   await action(page, 'arena:2').click()

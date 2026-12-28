@@ -46,4 +46,4 @@ Playwright 테스트는 실제 Chromium, 모바일 Chromium 에뮬레이션, Web
 - `src/physics`, `src/entities`, `src/gameplay`에 120Hz 물리, 경기 규칙, 예측 AI가 있습니다.
 - `src/rendering`, `src/animation`, `src/effects`가 Canvas 그래픽과 연출을 처리합니다.
 - `src/core`, `src/scenes`, `src/ui`가 입력, 오디오, 저장, 연습과 화면 전환을 관리합니다.
-- [개발 기록](PROGRESS.md) · [게임 설계](GAME_DESIGN.md) · [QA 이슈](BUG_REPORT.md) · [에셋 크레딧](ASSETS_LICENSE.md)
+- [개발 기록](PROGRESS.md) · [게임 설계](GAME_DESIGN.md) · [QA 결과](docs/QA.md) · [QA 이슈](BUG_REPORT.md) · [에셋 크레딧](ASSETS_LICENSE.md)

@@ -183,6 +183,7 @@ export class UI {
     this.root.querySelector('.touch-controls')!.innerHTML = screen === 'game' && mode !== 'local' ?
       `<div>${this.touchButton('left','←')}${this.touchButton('right','→')}</div><div>${this.touchButton('low','↓')}${this.touchButton('jump','↑')}${this.touchButton('attack','⚡')}</div>` : ''
     this.root.querySelector('.practice-bar')!.innerHTML = screen === 'game' && mode === 'practice' ? this.practiceBar() : ''
+    this.overlay.replaceChildren()
     this.lastHud = this.lastBanner = this.lastHelp = ''
     this.lastPracticeCount = -1
     this.paintHud()

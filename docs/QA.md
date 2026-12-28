@@ -17,3 +17,12 @@ Playwright의 개별 포인터 해제 검사는 여러 브라우저 접점 중 �
 [메인](screenshots/01-main.png) · [설정](screenshots/02-settings.png) · [선수](screenshots/03-athletes.png) · [코트](screenshots/04-courts.png) · [경기](screenshots/05-match.png) · [결과](screenshots/06-result.png) · [터치 연습](screenshots/07-touch-practice.png)
 
 실제 iPad 및 iPad Chrome은 이 워크스페이스에 연결되어 있지 않습니다. WebKit 태블릿과 Chromium 모바일 에뮬레이션에서 확인한 결과입니다.
+
+## 복제본에서 재개한 검증
+
+- 단위 테스트에서 여섯 단계 튜토리얼을 실제 물리 입력으로 완료했습니다. 다이빙 리시브와 페인트 타격을 포함합니다.
+- 튜토리얼 종료 시 기존 드릴 및 커스텀 발사값을 복원하고, 네트 위 정체 시 득점 없이 재서브하는 동작을 회귀 테스트로 검증했습니다.
+- 프로덕션 빌드를 AI 대전에서 5.5초 샘플링했습니다. 1920 × 1080 Chromium 데스크톱은 60 FPS, 1180 × 820 헤드리스 WebKit 태블릿 에뮬레이션은 22 FPS였습니다. 두 브라우저에서 콘솔 오류와 네트워크 오류가 없었고, 배포판의 F3 디버그 UI가 숨겨진 상태를 확인했습니다.
+- WebKit에서 캔버스만 숨기고 계산을 계속하면 약 58 FPS였습니다. 같은 환경에서 버퍼 크기를 낮춰도 눈에 띄는 차이가 없었습니다. 정적 코트 분리와 네트 이미지 캐시를 적용했지만 소프트웨어 헤드리스 환경에서 60 FPS 목표는 미달입니다. 실기기 성능은 미측정 상태입니다.
+
+`npm run build` 통과. Vitest 19개 통과(시뮬레이션 160경기 포함). Playwright 16개 통과, 2개 제외. 세 접점 CDP 테스트는 모바일 Chromium에서 실행했고 전용 CDP 입력을 쓰지 않는 데스크톱 Chromium과 WebKit에서는 제외했습니다.

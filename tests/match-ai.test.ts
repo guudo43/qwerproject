@@ -3,7 +3,7 @@ import { Match } from '../src/gameplay/Match'
 import { AIController, type Difficulty } from '../src/gameplay/AIController'
 import { wins } from '../src/gameplay/Rules'
 import { predict } from '../src/physics/Trajectory'
-import { idle, physics } from '../src/physics/PhysicsConfig'
+import { FIELD, idle, physics } from '../src/physics/PhysicsConfig'
 import { World } from '../src/physics/World'
 
 describe('match and predicted opponent', () => {
@@ -26,6 +26,15 @@ describe('match and predicted opponent', () => {
     expect(match.winner).toBe(0)
     expect(match.sets).toEqual([2, 0])
     expect(match.phase).toBe('finished')
+  })
+  it('re-serves a ball stalled on the net without awarding a point', () => {
+    const match = new Match(7)
+    match.phase = 'rally'
+    match.world.launch(FIELD.center, FIELD.netTop - physics.radius, 0, 0)
+    for (let n = 0; n < 360 && match.phase === 'rally'; n++) match.step([idle, idle])
+    expect(match.phase).toBe('serve')
+    expect(match.score).toEqual([0, 0])
+    expect(match.events.map(event => event.kind)).toContain('let')
   })
   it('matches the real rebound and landing when no player intervenes', () => {
     const w = new World()

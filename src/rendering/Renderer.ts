@@ -49,7 +49,7 @@ export class Renderer {
     match?: Match, showPath = false, debug = false, ai?: AIController, practice = false) {
     this.resize(settings.graphics)
     if (this.arena !== arena) {
-      this.canvas.style.backgroundImage = `url(${courtThumbnail(arena)})`
+      this.canvas.parentElement!.style.backgroundImage = `url(${courtThumbnail(arena)})`
       this.arena = arena
     }
     const c = this.c, fx = this.effects, b = world.ball
@@ -110,8 +110,10 @@ export class Renderer {
       if (ai.landing) ellipse(c, ai.landing.x, FIELD.floor, 15, 4, '#ffb878', '#fff')
     }
     const { x, y, a } = fx.ball(mix(b.px, b.x, alpha), mix(b.py, b.y, alpha), mix(b.previousAngle, b.angle, alpha))
-    const height = FIELD.floor - y
-    ellipse(c, x, FIELD.floor + 1, Math.max(9,22 - height * .03), Math.max(2,6 - height * .008), '#1829435c')
+    if (match?.phase !== 'finished') {
+      const height = FIELD.floor - y
+      ellipse(c, x, FIELD.floor + 1, Math.max(9,22 - height * .03), Math.max(2,6 - height * .008), '#1829435c')
+    }
     if (settings.particles && fx.streak > 0) {
       const width = b.kind === 'perfect' ? 6 : 3
       for (let i = 1; i <= (settings.particles === 2 ? 6 : 3); i++) {

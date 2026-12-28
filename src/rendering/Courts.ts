@@ -171,7 +171,25 @@ export function paintCourtDetails(c: CanvasRenderingContext2D, index: number, t:
   }
 }
 
+const netSprites = new Map<number, HTMLCanvasElement>()
+const netSprite = { left: FIELD.center - 24, top: FIELD.netTop - 7, width: 53, height: FIELD.floor - FIELD.netTop + 20 }
 export function paintNet(c: CanvasRenderingContext2D, t: number, venue: number) {
+  if (t > 0) {
+    drawNet(c, t, venue)
+    return
+  }
+  let sprite = netSprites.get(venue)
+  if (!sprite) {
+    const layer = surface(netSprite.width * 2, netSprite.height * 2)
+    layer.ctx.scale(2, 2)
+    layer.ctx.translate(-netSprite.left, -netSprite.top)
+    drawNet(layer.ctx, 0, venue)
+    sprite = layer.canvas
+    netSprites.set(venue, sprite)
+  }
+  c.drawImage(sprite, netSprite.left, netSprite.top, netSprite.width, netSprite.height)
+}
+function drawNet(c: CanvasRenderingContext2D, t: number, venue: number) {
   const { center: x, netTop: y, floor } = FIELD
   const sway = Math.sin(t * 55) * t * 8
   const left = x - 7 + sway, right = x + 7 + sway

@@ -29,6 +29,7 @@ export class Game {
   private debug = false
   private debugPanel?: HTMLElement
   private previousTouches = 0
+  private pausedCanvasWidth = 0
   private reduced = matchMedia('(prefers-reduced-motion: reduce)')
   constructor(root: HTMLElement) {
     this.ui = new UI(root, this.state)
@@ -84,6 +85,7 @@ export class Game {
     this.input.clear()
     this.binding = undefined
     this.state.screen = screen
+    this.pausedCanvasWidth = 0
     this.menuIdle = 0
     this.ui.shell.dataset.attract = 'false'
     this.ui.layout()
@@ -297,6 +299,11 @@ export class Game {
     const world = training?.world ?? match?.world
     if (!world) return
     const frozen = screen === 'paused'
+    if (frozen) {
+      const width = this.ui.canvas.clientWidth * (window.devicePixelRatio || 1)
+      if (width === this.pausedCanvasWidth) return
+      this.pausedCanvasWidth = width
+    }
     this.renderer.draw(world, characters, arena, frozen ? 1 : alpha, frozen ? 0 : dt, this.time, settings,
       match ?? undefined, training?.path, this.debug, this.state.mode === 'ai' ? this.ai : undefined, !!training)
     if (screen === 'game') this.ui.paintHud()

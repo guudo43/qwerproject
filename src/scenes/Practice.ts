@@ -31,6 +31,7 @@ export class Practice {
   elapsed = 0
   private delay = 0
   private nextLessonIn = 0
+  private savedLaunch?: Launch
   constructor(readonly drill: Drill) {
     this.world.solo = true
     this.launch = { ...presets[drill] }
@@ -42,14 +43,19 @@ export class Practice {
     this.delay = 0
   }
   setTutorial(enabled: boolean) {
+    if (enabled === this.tutorial) return
     this.tutorial = enabled
     this.nextLessonIn = 0
     if (enabled) {
+      this.savedLaunch = { ...this.launch }
       this.stage = 0
       Object.assign(this.launch, presets.free)
-      this.world.reset(0)
-      this.fire()
+    } else {
+      Object.assign(this.launch, this.savedLaunch)
+      this.savedLaunch = undefined
     }
+    this.world.reset(0)
+    this.fire()
   }
   step(command: Command, dt = physics.step): WorldEvent[] {
     this.elapsed += dt
