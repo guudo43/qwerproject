@@ -22,3 +22,7 @@ The interrupted working tree, including screenshots and tests, was committed as 
 ## Windows playtest package
 
 Generated `playtest/RALLY-RUSH-Windows-Playtest.zip` from the production build. The archive contains one self-contained HTML file, a Windows quick-start guide, and font licenses. `npm run build:playtest` regenerates the contents. Tested the extracted HTML in offline headless Chromium on the Cloud Linux host, including AI, two-player keyboard movement, practice, pause, and settings persistence. The test detected no HTTP requests or console errors. Windows hardware was unavailable.
+
+## Typography pass
+
+Switched the interface to system sans-serif with an explicit Korean font stack. Reduced the pause title from up to 64 px to 34 px, corrected word wrapping and dialog spacing, and stacked the result layout on narrow screens. The game's wordmark keeps its original lettering. Rebuilt and verified the tracked Windows test-play ZIP. Build passed, Vitest passed all 19 tests, Playwright passed 19 tests with two expected CDP-only skips, and the extracted offline playtest passed. Reviewed the updated Korean pause and 320 px result screenshots.

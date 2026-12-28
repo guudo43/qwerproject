@@ -58,6 +58,15 @@ test('the packaged HTML plays offline from a file URL', async ({ page }) => {
   await expect(page.locator('.score-mid')).toHaveText('SUNSET BAY')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { name: 'PAUSED' })).toBeVisible()
+  await action(page, 'language').click()
+  const koreanTitle = page.getByRole('heading', { name: '일시 정지' })
+  await expect(koreanTitle).toBeVisible()
+  expect(await koreanTitle.evaluate(element => {
+    const text = document.createRange()
+    text.selectNodeContents(element)
+    return text.getClientRects().length === 1 && element.scrollWidth <= element.clientWidth + 1
+  })).toBe(true)
+  await action(page, 'language').click()
   await action(page, 'resume').click()
   await expect(page.locator('main')).toHaveAttribute('data-screen', 'game')
   await page.keyboard.press('Escape')

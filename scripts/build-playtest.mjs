@@ -68,7 +68,6 @@ writeFileSync(resolve(output, 'START HERE.txt'), [
   'The game runs offline. For Player 2, use Right Ctrl to attack and serve.',
   '',
 ].join('\r\n'))
-for (const filename of ['OFL-Barlow-Condensed.txt', 'OFL-Space-Grotesk.txt']) {
-  copyFileSync(resolve(dist, 'assets/fonts', filename), resolve(output, filename))
-}
+const fontLicense = 'OFL-Barlow-Condensed.txt'
+copyFileSync(resolve(dist, 'assets/fonts', fontLicense), resolve(output, fontLicense))
 console.log('Windows playtest generated at playtest/windows/RALLY RUSH.html')

@@ -1,9 +1,6 @@
-import '@fontsource/barlow-condensed/latin-800.css'
 import '@fontsource/barlow-condensed/latin-800-italic.css'
 import '@fontsource/barlow-condensed/latin-900.css'
 import '@fontsource/barlow-condensed/latin-900-italic.css'
-import '@fontsource/space-grotesk/latin-400.css'
-import '@fontsource/space-grotesk/latin-700.css'
 import './styles/main.css'
 import { Game } from './core/Game'
 
